@@ -40,7 +40,7 @@ function obtenerConfigEstado(estado) {
 /**
  * Construye el HTML de una tarjeta de dispositivo con los campos del registro.
  */
-function crearTarjetaDispositivo(dispositivo, assetRoot) {
+function crearTarjetaDispositivo(dispositivo, assetRoot, editUrl = "dispositivos/editar") {
   const id = escapeHtml(dispositivo.dis_id);
   const nombre = escapeHtml(dispositivo.dis_nombre || "Sin nombre");
   const ip = escapeHtml(dispositivo.dis_ip || "Sin IP");
@@ -89,7 +89,7 @@ function crearTarjetaDispositivo(dispositivo, assetRoot) {
             <i class="fa-solid fa-circle me-1" style="font-size: 8px;"></i>${estado.texto}
           </span>
           <div>
-            <a href="formActualizarDispositivos.php?id=${encodeURIComponent(dispositivo.dis_id ?? "")}" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
+            <a href="${escapeHtml(editUrl)}?id=${encodeURIComponent(dispositivo.dis_id ?? "")}" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
               <i class="fa-solid fa-pen"></i>
             </a>
             <button type="button" class="btn btn-sm btn-outline-danger btn-delete" data-id="${id}" title="Eliminar">
@@ -120,8 +120,9 @@ function renderizarDispositivos(dispositivos, contenedor) {
   }
 
   const assetRoot = contenedor.dataset.assetRoot || "/assets";
+  const editUrl = contenedor.dataset.editUrl || "dispositivos/editar";
   contenedor.innerHTML = dispositivos
-    .map((dispositivo) => crearTarjetaDispositivo(dispositivo, assetRoot))
+    .map((dispositivo) => crearTarjetaDispositivo(dispositivo, assetRoot, editUrl))
     .join("");
 }
 

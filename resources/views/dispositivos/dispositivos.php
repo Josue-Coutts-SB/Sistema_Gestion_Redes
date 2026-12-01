@@ -53,7 +53,7 @@ if ($tieneLayout) {
         </div>
 
         <!-- CUADRÍCULA DE TARJETAS (CARGADAS DESDE GET /api/dispositivos) -->
-        <div class="row g-4" id="listaDispositivos" data-asset-root="<?= $assetRoot ?>">
+        <div class="row g-4" id="listaDispositivos" data-asset-root="<?= $assetRoot ?>" data-edit-url="<?= $urlEditarDispositivo ?>">
             <div class="col-12">
                 <div class="text-center text-muted py-5">
                     <div class="spinner-border spinner-border-sm me-2" role="status"></div>
@@ -67,9 +67,7 @@ if ($tieneLayout) {
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= $assetRoot ?>/js/main.js"></script>
-<?php if (file_exists(__DIR__ . '/../../../public/assets/js/animacion.js')): ?>
 <script src="<?= $assetRoot ?>/js/animacion.js"></script>
-<?php endif; ?>
 <script src="<?= $assetRoot ?>/js/dispositivos.js"></script>
 </body>
 </html>
