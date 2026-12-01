@@ -24,6 +24,12 @@ if (file_exists(__DIR__ . '/../.env')) {
 // Crear la instancia de la aplicación Slim 4
 $app = AppFactory::create();
 
+// Ajustar basePath cuando se ejecuta desde una subcarpeta en Apache (ej. XAMPP)
+$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+if ($scriptDir !== '/' && $scriptDir !== '.' && $scriptDir !== '') {
+    $app->setBasePath(rtrim($scriptDir, '/'));
+}
+
 // Middleware para parsear cuerpos de peticiones JSON y formularios (POST / PUT)
 $app->addBodyParsingMiddleware();
 

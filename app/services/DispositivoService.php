@@ -19,9 +19,9 @@ class DispositivoService
         return $this->repository->findAll();
     }
 
-    public function obtenerPorId(int $id): ?array
+    public function obtenerPorId(string|int $id): ?array
     {
-        $dispositivo = $this->repository->findById($id);
+        $dispositivo = $this->repository->findById((string)$id);
         if (!$dispositivo) {
             throw new InvalidArgumentException("El dispositivo con ID {$id} no fue encontrado.");
         }
@@ -35,15 +35,18 @@ class DispositivoService
     {
         $this->validarDatos($data);
 
+        $ip = trim((string)($data['dis_ip'] ?? $data['ip'] ?? ''));
+
         // Validar unicidad de IP
-        $existente = $this->repository->findByIp($data['ip']);
+        $existente = $this->repository->findByIp($ip);
         if ($existente) {
-            throw new InvalidArgumentException("La dirección IP '{$data['ip']}' ya está asignada al dispositivo '{$existente['nombre']}'.");
+            $nombreExistente = $existente['dis_nombre'] ?? $existente['dis_id'];
+            throw new InvalidArgumentException("La dirección IP '{$ip}' ya está asignada al dispositivo '{$nombreExistente}'.");
         }
 
         // Asignar estado por defecto si no viene
-        if (empty($data['estado'])) {
-            $data['estado'] = 'desconocido';
+        if (empty($data['dis_stat']) && empty($data['estado'])) {
+            $data['dis_stat'] = '1';
         }
 
         $id = $this->repository->create($data);
@@ -53,32 +56,41 @@ class DispositivoService
     /**
      * HU2: Actualizar Dispositivo
      */
-    public function actualizar(int $id, array $data): array
+    public function actualizar(string|int $id, array $data): array
     {
+        $id = (string)$id;
         $dispositivoActual = $this->obtenerPorId($id);
         $this->validarDatos($data);
 
+        $ip = trim((string)($data['dis_ip'] ?? $data['ip'] ?? ''));
+
         // Si la IP cambió, verificar que la nueva IP no esté tomada por otro dispositivo
-        if ($data['ip'] !== $dispositivoActual['ip']) {
-            $existente = $this->repository->findByIp($data['ip']);
-            if ($existente && (int)$existente['id'] !== $id) {
-                throw new InvalidArgumentException("La dirección IP '{$data['ip']}' ya está en uso por otro dispositivo.");
+        if ($ip !== ($dispositivoActual['dis_ip'] ?? '')) {
+            $existente = $this->repository->findByIp($ip);
+            if ($existente && (string)$existente['dis_id'] !== $id) {
+                throw new InvalidArgumentException("La dirección IP '{$ip}' ya está en uso por otro dispositivo.");
             }
         }
 
-        // Mantener estado actual si no se proporciona nuevo
-        if (empty($data['estado'])) {
-            $data['estado'] = $dispositivoActual['estado'];
+        // Mantener valores actuales si no se envían nuevos en campos opcionales
+        if (!isset($data['dis_stat']) && !isset($data['estado'])) {
+            $data['dis_stat'] = $dispositivoActual['dis_stat'];
+        }
+        if (!isset($data['dis_img']) && !isset($data['imagen'])) {
+            $data['dis_img'] = $dispositivoActual['dis_img'];
+        }
+        if (!isset($data['dis_ubi']) && !isset($data['ubicacion'])) {
+            $data['dis_ubi'] = $dispositivoActual['dis_ubi'];
         }
 
         $this->repository->update($id, $data);
         return $this->repository->findById($id);
     }
 
-    public function eliminar(int $id): bool
+    public function eliminar(string|int $id): bool
     {
-        $this->obtenerPorId($id);
-        return $this->repository->delete($id);
+        $this->obtenerPorId((string)$id);
+        return $this->repository->delete((string)$id);
     }
 
     public function obtenerMetricas(): array
@@ -88,21 +100,23 @@ class DispositivoService
 
     private function validarDatos(array $data): void
     {
-        if (empty(trim($data['nombre'] ?? ''))) {
+        $nombre = trim((string)($data['dis_nombre'] ?? $data['nombre'] ?? ''));
+        if ($nombre === '') {
             throw new InvalidArgumentException("El nombre del dispositivo es obligatorio.");
         }
 
-        if (empty(trim($data['ip'] ?? ''))) {
+        $ip = trim((string)($data['dis_ip'] ?? $data['ip'] ?? ''));
+        if ($ip === '') {
             throw new InvalidArgumentException("La dirección IP es obligatoria.");
         }
 
-        $ip = trim($data['ip']);
         if (!filter_var($ip, FILTER_VALIDATE_IP)) {
             throw new InvalidArgumentException("La dirección IP '{$ip}' no tiene un formato válido (IPv4 o IPv6).");
         }
 
-        if (!empty($data['mac'])) {
-            $mac = trim($data['mac']);
+        $macRaw = $data['dis_mac'] ?? $data['mac'] ?? '';
+        if (!empty($macRaw)) {
+            $mac = trim((string)$macRaw);
             if (!filter_var($mac, FILTER_VALIDATE_MAC)) {
                 throw new InvalidArgumentException("La dirección MAC '{$mac}' no tiene un formato válido (ej: 00:1A:2B:3C:4D:5E).");
             }

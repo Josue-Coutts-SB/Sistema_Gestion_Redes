@@ -3,6 +3,7 @@
  */
 
 function escapeHtml(str) {
+
     if (!str) return '';
     return String(str)
         .replace(/&/g, '&amp;')
@@ -10,6 +11,47 @@ function escapeHtml(str) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
+}
+
+/**
+ * Ejecuta fetch esperando JSON válido y lanza un error legible si recibe HTML o fallo HTTP.
+ */
+async function fetchJsonSeguro(url, opciones = {}) {
+  const respuesta = await fetch(url, opciones);
+  const contentType = respuesta.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error(`La URL ${url} no devolvió JSON (HTTP ${respuesta.status}).`);
+  }
+  const json = await respuesta.json();
+  if (!respuesta.ok || !json.success) {
+    throw new Error(json.message || "Error en la solicitud a la API.");
+  }
+  return json;
+}
+
+/**
+ * Consulta un recurso REST (/api/<recurso><sufijo>) con respaldo automático a localhost:8000.
+ */
+async function solicitarApi(recurso, assetRoot = "/assets", sufijo = "", opciones = {}) {
+  const basePublic = String(assetRoot || "/assets").replace(/\/assets\/?$/, "");
+  const urlPrincipal = `${basePublic}/api/${recurso}${sufijo}`;
+  try {
+    return await fetchJsonSeguro(urlPrincipal, opciones);
+  } catch (errPrincipal) {
+    if (window.location.port !== "8000") {
+      return await fetchJsonSeguro(`http://localhost:8000/api/${recurso}${sufijo}`, opciones);
+    }
+    throw errPrincipal;
+  }
 }
 
 function badgeEstado(estado) {

@@ -42,7 +42,7 @@ class WebController
      */
     public function incidencias(Request $request, Response $response): Response
     {
-        return $this->render($response, 'incidencias', [
+        return $this->render($response, 'incidencias/incidencias', [
             'titulo' => 'Registro de Incidencias'
         ]);
     }
