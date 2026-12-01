@@ -22,7 +22,7 @@ class WebController
      */
     public function dispositivos(Request $request, Response $response): Response
     {
-        return $this->render($response, 'dispositivos', [
+        return $this->render($response, 'dispositivos/dispositivos', [
             'titulo' => 'Gestión de Dispositivos de Red'
         ]);
     }
@@ -32,7 +32,7 @@ class WebController
      */
     public function monitoreo(Request $request, Response $response): Response
     {
-        return $this->render($response, 'monitoreo', [
+        return $this->render($response, 'monitoreo/monitoreo', [
             'titulo' => 'Monitoreo en Tiempo Real de la Red'
         ]);
     }
