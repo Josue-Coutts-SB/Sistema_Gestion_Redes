@@ -1,5 +1,5 @@
 <?php
-$tituloPagina = 'Registrar incidencia - Sistema de Gestión de Redes';
+$tituloPagina = $titulo ?? 'Registrar incidencia - Sistema de Gestión de Redes';
 $paginaActual = 'incidencias';
 include __DIR__ . '/../layouts/sidebar.php';
 ?>
@@ -9,7 +9,7 @@ include __DIR__ . '/../layouts/sidebar.php';
 
     <main class="container-fluid p-4 flex-grow-1">
         <div class="mb-4">
-            <a href="incidencias.php" class="link-secondary text-decoration-none small">
+            <a href="<?= $urlIncidencias ?>" class="link-secondary text-decoration-none small">
                 <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Volver a incidencias
             </a>
             <h1 class="h4 fw-bold mt-3 mb-1">Registrar incidencia</h1>
@@ -87,7 +87,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 border-top mt-4 pt-4">
                         <span class="small text-secondary">Prototipo visual: la información no se guardará.</span>
                         <div class="d-flex gap-2">
-                            <a href="incidencias.php" class="btn btn-outline-secondary">Cancelar</a>
+                            <a href="<?= $urlIncidencias ?>" class="btn btn-outline-secondary">Cancelar</a>
                             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmacionVisual">
                                 <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i> Registrar incidencia
                             </button>

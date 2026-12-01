@@ -1,7 +1,9 @@
 <?php
-$tituloPagina = 'Dispositivos - Sistema de Gestión de Redes';
+$tituloPagina = $titulo ?? 'Dispositivos - Sistema de Gestión de Redes';
 $paginaActual = 'dispositivos';
 include __DIR__ . '/../layouts/sidebar.php';
+$urlNuevoDispositivo = htmlspecialchars($basePath . '/dispositivos/nuevo', ENT_QUOTES, 'UTF-8');
+$urlEditarDispositivo = htmlspecialchars($basePath . '/dispositivos/editar', ENT_QUOTES, 'UTF-8');
 ?>
 
 <!-- ÁREA PRINCIPAL DERECHA -->
@@ -21,7 +23,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                 <input type="text" class="form-control border-start-0 search-input" placeholder="Buscar dispositivo">
             </div>
 
-            <a href="formAgregarDispositivos.php" class="btn btn-primary fw-semibold">
+            <a href="<?= $urlNuevoDispositivo ?>" class="btn btn-primary fw-semibold">
                 <i class="fa-solid fa-circle-plus me-1"></i> Nuevo
             </a>
         </div>
@@ -43,7 +45,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                         </div>
                     </div>
                     <div class="bg-light rounded-3 mb-3 overflow-hidden d-flex align-items-center justify-content-center" style="height: 140px;">
-                        <img src="../../../public/assets/img/router-principal.png" alt="Router principal" class="img-fluid h-100 object-fit-cover">
+                        <img src="<?= $assetRoot ?>/img/router-principal.png" alt="Router principal" class="img-fluid h-100 object-fit-cover">
                     </div>
                     <p class="text-muted small flex-grow-1 mb-3">
                         Enrutador central de la red principal. Gestiona el acceso a Internet y distribuye tráfico entre VLANs.
@@ -51,7 +53,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                         <span class="text-success small fw-semibold"><i class="fa-solid fa-circle me-1" style="font-size: 8px;"></i>Conectado</span>
                         <div>
-                            <a href="formActualizarDispositivos.php" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
+                            <a href="<?= $urlEditarDispositivo ?>" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
                                 <i class="fa-solid fa-pen"></i>
                             </a>
                             <button type="button" class="btn btn-sm btn-outline-danger btn-delete" title="Eliminar">
@@ -76,7 +78,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                         </div>
                     </div>
                     <div class="bg-light rounded-3 mb-3 overflow-hidden d-flex align-items-center justify-content-center" style="height: 140px;">
-                        <img src="../../../public/assets/img/switch-planta-baja.png" alt="Switch planta baja" class="img-fluid h-100 object-fit-cover">
+                        <img src="<?= $assetRoot ?>/img/switch-planta-baja.png" alt="Switch planta baja" class="img-fluid h-100 object-fit-cover">
                     </div>
                     <p class="text-muted small flex-grow-1 mb-3">
                         Conmutador de acceso para escritorios y puntos de venta del área comercial.
@@ -84,7 +86,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                         <span class="text-warning small fw-semibold"><i class="fa-solid fa-circle me-1" style="font-size: 8px;"></i>Sin comprobar</span>
                         <div>
-                            <a href="formActualizarDispositivos.php" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
+                            <a href="<?= $urlEditarDispositivo ?>" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
                                 <i class="fa-solid fa-pen"></i>
                             </a>
                             <button type="button" class="btn btn-sm btn-outline-danger btn-delete" title="Eliminar">
@@ -109,7 +111,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                         </div>
                     </div>
                     <div class="bg-light rounded-3 mb-3 overflow-hidden d-flex align-items-center justify-content-center" style="height: 140px;">
-                        <img src="../../../public/assets/img/ap-recepcion.png" alt="AP recepción" class="img-fluid h-100 object-fit-cover">
+                        <img src="<?= $assetRoot ?>/img/ap-recepcion.png" alt="AP recepción" class="img-fluid h-100 object-fit-cover">
                     </div>
                     <p class="text-muted small flex-grow-1 mb-3">
                         Punto de acceso para visitantes y área de recepción. Autenticación por portal cautivo.
@@ -117,7 +119,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                         <span class="text-success small fw-semibold"><i class="fa-solid fa-circle me-1" style="font-size: 8px;"></i>Conectado</span>
                         <div>
-                            <a href="formActualizarDispositivos.php" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
+                            <a href="<?= $urlEditarDispositivo ?>" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
                                 <i class="fa-solid fa-pen"></i>
                             </a>
                             <button type="button" class="btn btn-sm btn-outline-danger btn-delete" title="Eliminar">
@@ -142,7 +144,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                         </div>
                     </div>
                     <div class="bg-light rounded-3 mb-3 overflow-hidden d-flex align-items-center justify-content-center" style="height: 140px;">
-                        <img src="../../../public/assets/img/router-sucursal.png" alt="Router sucursal norte" class="img-fluid h-100 object-fit-cover">
+                        <img src="<?= $assetRoot ?>/img/router-sucursal.png" alt="Router sucursal norte" class="img-fluid h-100 object-fit-cover">
                     </div>
                     <p class="text-muted small flex-grow-1 mb-3">
                         Enrutador de sucursal para la red local y VPN de acceso remoto.
@@ -150,7 +152,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                         <span class="text-danger small fw-semibold"><i class="fa-solid fa-circle me-1" style="font-size: 8px;"></i>Desconectado</span>
                         <div>
-                            <a href="formActualizarDispositivos.php" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
+                            <a href="<?= $urlEditarDispositivo ?>" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
                                 <i class="fa-solid fa-pen"></i>
                             </a>
                             <button type="button" class="btn btn-sm btn-outline-danger btn-delete" title="Eliminar">
@@ -175,7 +177,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                         </div>
                     </div>
                     <div class="bg-light rounded-3 mb-3 overflow-hidden d-flex align-items-center justify-content-center" style="height: 140px;">
-                        <img src="../../../public/assets/img/switch-datos.png" alt="Switch datos" class="img-fluid h-100 object-fit-cover">
+                        <img src="<?= $assetRoot ?>/img/switch-datos.png" alt="Switch datos" class="img-fluid h-100 object-fit-cover">
                     </div>
                     <p class="text-muted small flex-grow-1 mb-3">
                         Conmutador de agregación para servidores, almacenamiento y equipos de respaldo.
@@ -183,7 +185,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                         <span class="text-success small fw-semibold"><i class="fa-solid fa-circle me-1" style="font-size: 8px;"></i>Conectado</span>
                         <div>
-                            <a href="formActualizarDispositivos.php" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
+                            <a href="<?= $urlEditarDispositivo ?>" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
                                 <i class="fa-solid fa-pen"></i>
                             </a>
                             <button type="button" class="btn btn-sm btn-outline-danger btn-delete" title="Eliminar">
@@ -208,7 +210,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                         </div>
                     </div>
                     <div class="bg-light rounded-3 mb-3 overflow-hidden d-flex align-items-center justify-content-center" style="height: 140px;">
-                        <img src="../../../public/assets/img/pc-admin.png" alt="PC administración" class="img-fluid h-100 object-fit-cover">
+                        <img src="<?= $assetRoot ?>/img/pc-admin.png" alt="PC administración" class="img-fluid h-100 object-fit-cover">
                     </div>
                     <p class="text-muted small flex-grow-1 mb-3">
                         Equipo de escritorio para tareas administrativas, monitoreo y gestión de usuarios.
@@ -216,7 +218,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                         <span class="text-danger small fw-semibold"><i class="fa-solid fa-circle me-1" style="font-size: 8px;"></i>Desconectado</span>
                         <div>
-                            <a href="formActualizarDispositivos.php" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
+                            <a href="<?= $urlEditarDispositivo ?>" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
                                 <i class="fa-solid fa-pen"></i>
                             </a>
                             <button type="button" class="btn btn-sm btn-outline-danger btn-delete" title="Eliminar">

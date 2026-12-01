@@ -1,5 +1,5 @@
 <?php
-$tituloPagina = 'Agregar Dispositivo - Sistema de Gestión de Redes';
+$tituloPagina = $titulo ?? 'Agregar Dispositivo - Sistema de Gestión de Redes';
 $paginaActual = 'dispositivos';
 $hojaEstilo = 'formulario_dispositivo.css';
 include __DIR__ . '/../layouts/sidebar.php';
@@ -147,7 +147,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                         <div class="form-card-footer">
                             <span class="footer-note">Revisa los datos antes de guardar el dispositivo.</span>
                             <div class="footer-buttons">
-                                <a href="dispositivos.php" class="btn-volver">
+                                <a href="<?= $urlDispositivos ?>" class="btn-volver">
                                     <i class="fa-solid fa-arrow-left"></i>
                                     <span>Volver</span>
                                 </a>

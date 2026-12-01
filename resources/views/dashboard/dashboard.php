@@ -1,11 +1,8 @@
 <?php
 $tituloPagina = $titulo ?? 'Panel principal - Sistema de Gestión de Redes';
-$paginaActual = 'inicio';
+$paginaActual = 'dashboard';
 $hojaEstilo = 'dashboard.css';
 include __DIR__ . '/../layouts/sidebar.php';
-
-$urlDispositivos = htmlspecialchars($basePath . '/dispositivos', ENT_QUOTES, 'UTF-8');
-$urlIncidencias = htmlspecialchars($basePath . '/incidencias', ENT_QUOTES, 'UTF-8');
 ?>
 
 <div class="dashboard-shell flex-grow-1 d-flex flex-column">
@@ -18,7 +15,7 @@ $urlIncidencias = htmlspecialchars($basePath . '/incidencias', ENT_QUOTES, 'UTF-
                 <span class="visually-hidden">Buscar dispositivo</span>
                 <input type="search" placeholder="Buscar dispositivo">
             </label>
-            <a href="../monitoreo/monitoreo.php" class="btn btn-primary dashboard-monitoring-btn">
+            <a href="<?= $urlMonitoreo ?>" class="btn btn-primary dashboard-monitoring-btn">
                 <i class="fa-solid fa-arrow-trend-up me-1" aria-hidden="true"></i>
                 Monitoreo
             </a>
