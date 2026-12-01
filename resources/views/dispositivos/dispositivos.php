@@ -4,6 +4,7 @@ $paginaActual = 'dispositivos';
 include __DIR__ . '/../layouts/sidebar.php';
 $urlNuevoDispositivo = htmlspecialchars($basePath . '/dispositivos/nuevo', ENT_QUOTES, 'UTF-8');
 $urlEditarDispositivo = htmlspecialchars($basePath . '/dispositivos/editar', ENT_QUOTES, 'UTF-8');
+$urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOTES, 'UTF-8');
 ?>
 
 <!-- ÁREA PRINCIPAL DERECHA -->
@@ -12,7 +13,7 @@ $urlEditarDispositivo = htmlspecialchars($basePath . '/dispositivos/editar', ENT
     <?php include __DIR__ . '/../layouts/header.php'; ?>
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="container-fluid p-4">
+    <main class="container-fluid p-4" data-api-url="<?= $urlApiDispositivos ?>">
 
         <!-- BARRA DE HERRAMIENTAS: BUSCADOR + BOTÓN NUEVO -->
         <div class="d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
@@ -27,6 +28,13 @@ $urlEditarDispositivo = htmlspecialchars($basePath . '/dispositivos/editar', ENT
                 <i class="fa-solid fa-circle-plus me-1"></i> Nuevo
             </a>
         </div>
+
+        <section class="mb-4" aria-labelledby="registeredDevicesTitle">
+            <h2 class="h5 fw-bold mb-3" id="registeredDevicesTitle">Dispositivos registrados</h2>
+            <div class="row g-4" id="registeredDevices" aria-live="polite">
+                <p class="text-secondary small mb-0" id="registeredDevicesStatus">Cargando dispositivos registrados...</p>
+            </div>
+        </section>
 
         <!-- CUADRÍCULA DE 6 TARJETAS -->
         <div class="row g-4">
@@ -228,3 +236,10 @@ $urlEditarDispositivo = htmlspecialchars($basePath . '/dispositivos/editar', ENT
                     </div>
                 </div>
             </div>
+<script src="<?= $assetRoot ?>/js/dispositivos.js"></script>
+</div>
+</main>
+</div>
+</div>
+</body>
+</html>
