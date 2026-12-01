@@ -43,8 +43,8 @@ $assetRoot = htmlspecialchars($basePath . '/assets', ENT_QUOTES, 'UTF-8');
 
             <nav class="sidebar-nav">
                 <ul>
-                    <li class="nav-item <?= ($paginaActual ?? '') === 'inicio' ? 'active' : '' ?>">
-                        <a href="../inicio/inicio.php" class="nav-link" title="Inicio">
+                    <li class="nav-item <?= ($paginaActual ?? '') === 'dashboard' ? 'active' : '' ?>">
+                        <a href="../dashboard/dashboard.php" class="nav-link" title="dashboard">
                             <i class="fa-solid fa-house"></i>
                             <span class="nav-text">Inicio</span>
                         </a>
