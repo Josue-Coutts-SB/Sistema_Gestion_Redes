@@ -21,8 +21,45 @@ if (file_exists(__DIR__ . '/../.env')) {
     $dotenv->safeLoad();
 }
 
+/**
+ * Detecta el prefijo de ruta base para soportar tanto `php -S -t public` como
+ * despliegues en subcarpetas bajo Apache/XAMPP (con o sin `/public` en la URL).
+ */
+function detectBasePath(): string
+{
+    $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $scriptDir = '';
+
+    if ($scriptName !== '' && str_ends_with($scriptName, '/index.php')) {
+        $scriptDir = rtrim(dirname($scriptName), '/');
+        if ($scriptDir === '.') {
+            $scriptDir = '';
+        }
+    }
+
+    if ($scriptDir !== '' && ($requestPath === $scriptDir || str_starts_with($requestPath, $scriptDir . '/'))) {
+        return $scriptDir;
+    }
+
+    if ($scriptDir !== '' && str_ends_with($scriptDir, '/public')) {
+        $rootDir = substr($scriptDir, 0, -strlen('/public'));
+        if ($rootDir !== '' && ($requestPath === $rootDir || str_starts_with($requestPath, $rootDir . '/'))) {
+            return $rootDir;
+        }
+    }
+
+    return '';
+}
+
+$basePath = detectBasePath();
+define('APP_BASE_PATH', $basePath);
+
 // Crear la instancia de la aplicación Slim 4
 $app = AppFactory::create();
+if ($basePath !== '') {
+    $app->setBasePath($basePath);
+}
 
 // Ajustar basePath cuando se ejecuta desde una subcarpeta en Apache (ej. XAMPP)
 $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));

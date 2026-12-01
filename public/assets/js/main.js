@@ -59,7 +59,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (!healthBadge) return;
 
   try {
-    const res = await fetch("/api/health");
+    const basePath = window.APP_BASE_PATH || "";
+    const res = await fetch(`${basePath}/api/health`);
     const data = await res.json();
 
     if (data.status === "online" && data.database && data.database.connected) {

@@ -1,5 +1,5 @@
 <?php
-$tituloPagina = 'Dispositivos - Sistema de Gestión de Redes';
+$tituloPagina = $titulo ?? 'Dispositivos - Sistema de Gestión de Redes';
 $paginaActual = 'dispositivos';
 $sidebarFile = __DIR__ . '/../layouts/sidebar.php';
 $headerFile = __DIR__ . '/../layouts/header.php';
@@ -47,7 +47,7 @@ if ($tieneLayout) {
                 <input type="text" class="form-control border-start-0 search-input" placeholder="Buscar dispositivo">
             </div>
 
-            <a href="formAgregarDispositivos.php" class="btn btn-primary fw-semibold">
+            <a href="<?= $urlNuevoDispositivo ?>" class="btn btn-primary fw-semibold">
                 <i class="fa-solid fa-circle-plus me-1"></i> Nuevo
             </a>
         </div>
