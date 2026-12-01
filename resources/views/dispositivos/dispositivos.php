@@ -1,13 +1,39 @@
 <?php
 $tituloPagina = 'Dispositivos - Sistema de Gestión de Redes';
 $paginaActual = 'dispositivos';
-include __DIR__ . '/../layouts/sidebar.php';
+$sidebarFile = __DIR__ . '/../layouts/sidebar.php';
+$headerFile = __DIR__ . '/../layouts/header.php';
+$tieneLayout = file_exists($sidebarFile) && file_exists($headerFile);
+
+if ($tieneLayout) {
+    include $sidebarFile;
+} else {
+    $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $basePath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+    $basePath = $basePath === '.' ? '' : $basePath;
+    $assetRoot = htmlspecialchars($basePath . '/assets', ENT_QUOTES, 'UTF-8');
+    ?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= $tituloPagina ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-light">
+    <div class="d-flex min-vh-100">
+    <?php
+}
 ?>
 
 <!-- ÁREA PRINCIPAL DERECHA -->
 <div class="flex-grow-1 d-flex flex-column">
 
-    <?php include __DIR__ . '/../layouts/header.php'; ?>
+    <?php if ($tieneLayout): ?>
+        <?php include $headerFile; ?>
+    <?php endif; ?>
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="container-fluid p-4">
@@ -41,7 +67,9 @@ include __DIR__ . '/../layouts/sidebar.php';
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= $assetRoot ?>/js/main.js"></script>
+<?php if (file_exists(__DIR__ . '/../../../public/assets/js/animacion.js')): ?>
 <script src="<?= $assetRoot ?>/js/animacion.js"></script>
+<?php endif; ?>
 <script src="<?= $assetRoot ?>/js/dispositivos.js"></script>
 </body>
 </html>
