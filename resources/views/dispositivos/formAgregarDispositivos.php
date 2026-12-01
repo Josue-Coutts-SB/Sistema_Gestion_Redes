@@ -1,18 +1,9 @@
 <?php
-$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-$viewPathMarker = '/resources/views/';
-$viewPathPosition = strpos($scriptName, $viewPathMarker);
-if ($viewPathPosition !== false) {
-    $appBasePath = substr($scriptName, 0, $viewPathPosition) . '/public';
-} else {
-    $appBasePath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
-    $appBasePath = $appBasePath === '.' ? '' : $appBasePath;
-}
-$appBasePath = htmlspecialchars($appBasePath, ENT_QUOTES, 'UTF-8');
-$tituloPagina = 'Agregar Dispositivo - Sistema de Gestión de Redes';
+$tituloPagina = $titulo ?? 'Agregar Dispositivo - Sistema de Gestión de Redes';
 $paginaActual = 'dispositivos';
 $hojaEstilo = 'formulario_dispositivo.css';
 include __DIR__ . '/../layouts/sidebar.php';
+$urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOTES, 'UTF-8');
 ?>
 
 <div class="main-wrapper">
@@ -38,7 +29,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                         <small class="required-legend">* Campos obligatorios</small>
                     </div>
 
-                    <form id="formAgregarDispositivo" class="device-form-grid" method="post" novalidate data-api-url="<?= $appBasePath ?>/api/dispositivos" data-list-url="<?= $appBasePath ?>/dispositivos">
+                    <form id="formAgregarDispositivo" class="device-form-grid" method="post" novalidate data-api-url="<?= $urlApiDispositivos ?>" data-list-url="<?= $urlDispositivos ?>">
 
                         <!-- COLUMNA IZQUIERDA (Campos principales) -->
                         <div class="form-col-left">
@@ -170,7 +161,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                         <div class="form-card-footer">
                             <span class="footer-note">Revisa los datos antes de guardar el dispositivo.</span>
                             <div class="footer-buttons">
-                                <a href="<?= $appBasePath ?>/dispositivos" class="btn-volver">
+                                <a href="<?= $urlDispositivos ?>" class="btn-volver">
                                     <i class="fa-solid fa-arrow-left"></i>
                                     <span>Volver</span>
                                 </a>

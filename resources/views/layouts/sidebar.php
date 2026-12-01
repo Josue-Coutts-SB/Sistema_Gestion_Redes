@@ -1,15 +1,23 @@
 <?php
-$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-$viewPathMarker = '/resources/views/';
-$viewPathPosition = strpos($scriptName, $viewPathMarker);
-
-if ($viewPathPosition !== false) {
-    $basePath = substr($scriptName, 0, $viewPathPosition) . '/public';
+if (defined('APP_BASE_PATH')) {
+    $basePath = APP_BASE_PATH;
 } else {
-    $basePath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
-    $basePath = $basePath === '.' ? '' : $basePath;
+    $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $viewPathMarker = '/resources/views/';
+    $viewPathPosition = strpos($scriptName, $viewPathMarker);
+
+    if ($viewPathPosition !== false) {
+        $basePath = substr($scriptName, 0, $viewPathPosition) . '/public';
+    } else {
+        $basePath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+        $basePath = $basePath === '.' ? '' : $basePath;
+    }
 }
 
+$urlInicio = htmlspecialchars(($basePath !== '' ? $basePath : '') . '/', ENT_QUOTES, 'UTF-8');
+$urlDispositivos = htmlspecialchars($basePath . '/dispositivos', ENT_QUOTES, 'UTF-8');
+$urlMonitoreo = htmlspecialchars($basePath . '/monitoreo', ENT_QUOTES, 'UTF-8');
+$urlIncidencias = htmlspecialchars($basePath . '/incidencias', ENT_QUOTES, 'UTF-8');
 $assetRoot = htmlspecialchars($basePath . '/assets', ENT_QUOTES, 'UTF-8');
 ?>
 <!-- BARRA LATERAL IZQUIERDA (SIDEBAR) -->
@@ -29,6 +37,7 @@ $assetRoot = htmlspecialchars($basePath . '/assets', ENT_QUOTES, 'UTF-8');
     <?php if (!empty($hojaEstilo)): ?>
         <link rel="stylesheet" href="<?= $assetRoot ?>/css/<?= htmlspecialchars($hojaEstilo, ENT_QUOTES, 'UTF-8') ?>">
     <?php endif; ?>
+    <script>window.APP_BASE_PATH = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES) ?>;</script>
 </head>
 
 <body class="bg-light">
@@ -36,7 +45,7 @@ $assetRoot = htmlspecialchars($basePath . '/assets', ENT_QUOTES, 'UTF-8');
 
         <aside class="sidebar">
             <div class="sidebar-top">
-                <a href="../inicio/inicio.php" class="sidebar-brand" title="Sistema de Gestión de Redes">
+                <a href="<?= $urlInicio ?>" class="sidebar-brand" title="Sistema de Gestión de Redes">
                     <i class="fa-solid fa-globe"></i>
                 </a>
             </div>
@@ -44,25 +53,25 @@ $assetRoot = htmlspecialchars($basePath . '/assets', ENT_QUOTES, 'UTF-8');
             <nav class="sidebar-nav">
                 <ul>
                     <li class="nav-item <?= ($paginaActual ?? '') === 'dashboard' ? 'active' : '' ?>">
-                        <a href="../dashboard/dashboard.php" class="nav-link" title="dashboard">
+                        <a href="<?= $urlInicio ?>" class="nav-link" title="dashboard">
                             <i class="fa-solid fa-house"></i>
                             <span class="nav-text">Inicio</span>
                         </a>
                     </li>
                     <li class="nav-item <?= ($paginaActual ?? '') === 'dispositivos' ? 'active' : '' ?>">
-                        <a href="../dispositivos/dispositivos.php" class="nav-link" title="Dispositivos">
+                        <a href="<?= $urlDispositivos ?>" class="nav-link" title="Dispositivos">
                             <i class="fa-solid fa-layer-group"></i>
                             <span class="nav-text">Dispositivos</span>
                         </a>
                     </li>
                     <li class="nav-item <?= ($paginaActual ?? '') === 'monitoreo' ? 'active' : '' ?>">
-                        <a href="../monitoreo/monitoreo.php" class="nav-link" title="Monitoreo">
+                        <a href="<?= $urlMonitoreo ?>" class="nav-link" title="Monitoreo">
                             <i class="fa-solid fa-map-pin"></i>
                             <span class="nav-text">Monitoreo</span>
                         </a>
                     </li>
                     <li class="nav-item <?= ($paginaActual ?? '') === 'incidencias' ? 'active' : '' ?>">
-                        <a href="../incidencias/incidencias.php" class="nav-link" title="Incidencias">
+                        <a href="<?= $urlIncidencias ?>" class="nav-link" title="Incidencias">
                             <i class="fa-solid fa-triangle-exclamation"></i>
                             <span class="nav-text">Incidencias</span>
                         </a>

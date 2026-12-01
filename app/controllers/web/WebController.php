@@ -27,10 +27,23 @@ class WebController
         ]);
     }
 
+    /**
+     * Vista de formulario para registrar un nuevo dispositivo (HU1)
+     */
     public function nuevoDispositivo(Request $request, Response $response): Response
     {
         return $this->render($response, 'dispositivos/formAgregarDispositivos', [
-            'titulo' => 'Agregar Dispositivo'
+            'titulo' => 'Agregar Dispositivo - Gestión de Red'
+        ]);
+    }
+
+    /**
+     * Vista de formulario para actualizar un dispositivo (HU2)
+     */
+    public function editarDispositivo(Request $request, Response $response): Response
+    {
+        return $this->render($response, 'dispositivos/formActualizarDispositivos', [
+            'titulo' => 'Actualizar Dispositivo - Gestión de Red'
         ]);
     }
 
@@ -51,6 +64,26 @@ class WebController
     {
         return $this->render($response, 'incidencias/incidencias', [
             'titulo' => 'Registro de Incidencias'
+        ]);
+    }
+
+    /**
+     * Vista de formulario para registrar una nueva incidencia (HU4)
+     */
+    public function nuevaIncidencia(Request $request, Response $response): Response
+    {
+        return $this->render($response, 'incidencias/formAgregarIncidencias', [
+            'titulo' => 'Registrar Incidencia - Gestión de Red'
+        ]);
+    }
+
+    /**
+     * Vista de formulario para actualizar una incidencia (HU4)
+     */
+    public function editarIncidencia(Request $request, Response $response): Response
+    {
+        return $this->render($response, 'incidencias/formActualizarIncidencias', [
+            'titulo' => 'Actualizar Incidencia - Gestión de Red'
         ]);
     }
 

@@ -1,5 +1,5 @@
 <?php
-$tituloPagina = 'Actualizar Dispositivo - Sistema de Gestión de Redes';
+$tituloPagina = $titulo ?? 'Actualizar Dispositivo - Sistema de Gestión de Redes';
 $paginaActual = 'dispositivos';
 $hojaEstilo = 'formulario_dispositivo.css';
 include __DIR__ . '/../layouts/sidebar.php';
@@ -122,7 +122,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                 <footer class="form-card-footer">
                     <span class="footer-note">Revisa la información antes de guardar los cambios.</span>
                     <div class="footer-buttons">
-                        <a href="dispositivos.php" class="btn-volver">
+                        <a href="<?= $urlDispositivos ?>" class="btn-volver">
                             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                             <span>Volver</span>
                         </a>
