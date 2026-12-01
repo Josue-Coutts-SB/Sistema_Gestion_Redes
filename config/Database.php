@@ -22,7 +22,7 @@ class Database
             $port = $_ENV['DB_PORT'] ?? '3306';
             $db   = $_ENV['DB_NAME'] ?? 'gestion_redes';
             $user = $_ENV['DB_USER'] ?? 'root';
-            $pass = $_ENV['DB_PASS'] ?? '';
+            $pass = $_ENV['DB_PASS'] ?? '123';
             $charset = $_ENV['DB_CHARSET'] ?? 'utf8mb4';
 
             $dsn = "mysql:host={$host};port={$port};dbname={$db};charset={$charset}";
