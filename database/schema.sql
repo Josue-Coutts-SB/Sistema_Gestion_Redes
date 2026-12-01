@@ -36,7 +36,7 @@ CREATE TABLE `dispositivos` (
   `dis_sisop` varchar(100) DEFAULT NULL,
   `dis_obs` varchar(250) DEFAULT NULL,
   `dis_stat` char(1) DEFAULT NULL,
-  `dis_img` varchar(350) NOT NULL,
+  `dis_img` varchar(350) DEFAULT NULL,
   `dis_ubi` varchar(100) NOT NULL,
   `dis_feing` datetime DEFAULT NULL,
   `dis_femod` datetime DEFAULT NULL

@@ -166,7 +166,7 @@
 
 .type-selector-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: .55rem;
 }
 
@@ -232,6 +232,14 @@
 .type-option input:focus-visible + .type-box {
     outline: 3px solid rgb(13 110 253 / 25%);
     outline-offset: 2px;
+}
+
+.type-selector-grid.is-invalid .type-box {
+    border-color: #dc3545;
+}
+
+.type-selector-grid.is-invalid .type-option input:focus-visible + .type-box {
+    outline-color: rgb(220 53 69 / 25%);
 }
 
 .char-counter {

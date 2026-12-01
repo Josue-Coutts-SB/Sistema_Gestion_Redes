@@ -12,7 +12,7 @@ class WebController
      */
     public function dashboard(Request $request, Response $response): Response
     {
-        return $this->render($response, 'dashboard', [
+        return $this->render($response, 'dashboard/dashboard', [
             'titulo' => 'Panel Principal - Gestión de Red'
         ]);
     }
@@ -24,6 +24,13 @@ class WebController
     {
         return $this->render($response, 'dispositivos/dispositivos', [
             'titulo' => 'Gestión de Dispositivos de Red'
+        ]);
+    }
+
+    public function nuevoDispositivo(Request $request, Response $response): Response
+    {
+        return $this->render($response, 'dispositivos/formAgregarDispositivos', [
+            'titulo' => 'Agregar Dispositivo'
         ]);
     }
 
@@ -42,7 +49,7 @@ class WebController
      */
     public function incidencias(Request $request, Response $response): Response
     {
-        return $this->render($response, 'incidencias', [
+        return $this->render($response, 'incidencias/incidencias', [
             'titulo' => 'Registro de Incidencias'
         ]);
     }

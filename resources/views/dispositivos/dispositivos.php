@@ -1,4 +1,14 @@
 <?php
+$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+$viewPathMarker = '/resources/views/';
+$viewPathPosition = strpos($scriptName, $viewPathMarker);
+if ($viewPathPosition !== false) {
+    $appBasePath = substr($scriptName, 0, $viewPathPosition) . '/public';
+} else {
+    $appBasePath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+    $appBasePath = $appBasePath === '.' ? '' : $appBasePath;
+}
+$appBasePath = htmlspecialchars($appBasePath, ENT_QUOTES, 'UTF-8');
 $tituloPagina = 'Dispositivos - Sistema de Gestión de Redes';
 $paginaActual = 'dispositivos';
 include __DIR__ . '/../layouts/sidebar.php';
@@ -10,7 +20,7 @@ include __DIR__ . '/../layouts/sidebar.php';
     <?php include __DIR__ . '/../layouts/header.php'; ?>
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="container-fluid p-4">
+    <main class="container-fluid p-4" data-api-url="<?= $appBasePath ?>/api/dispositivos">
 
         <!-- BARRA DE HERRAMIENTAS: BUSCADOR + BOTÓN NUEVO -->
         <div class="d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
@@ -21,10 +31,17 @@ include __DIR__ . '/../layouts/sidebar.php';
                 <input type="text" class="form-control border-start-0 search-input" placeholder="Buscar dispositivo">
             </div>
 
-            <a href="formAgregarDispositivos.php" class="btn btn-primary fw-semibold">
+            <a href="<?= $appBasePath ?>/dispositivos/nuevo" class="btn btn-primary fw-semibold">
                 <i class="fa-solid fa-circle-plus me-1"></i> Nuevo
             </a>
         </div>
+
+        <section class="mb-4" aria-labelledby="registeredDevicesTitle">
+            <h2 class="h5 fw-bold mb-3" id="registeredDevicesTitle">Dispositivos registrados</h2>
+            <div class="row g-4" id="registeredDevices" aria-live="polite">
+                <p class="text-secondary small mb-0" id="registeredDevicesStatus">Cargando dispositivos registrados...</p>
+            </div>
+        </section>
 
         <!-- CUADRÍCULA DE 6 TARJETAS -->
         <div class="row g-4">
@@ -226,3 +243,10 @@ include __DIR__ . '/../layouts/sidebar.php';
                     </div>
                 </div>
             </div>
+<script src="<?= $assetRoot ?>/js/dispositivos.js"></script>
+</div>
+</main>
+</div>
+</div>
+</body>
+</html>
