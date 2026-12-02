@@ -27,6 +27,24 @@ class WebController
         ]);
     }
 
+    public function nuevoDispositivo(Request $request, Response $response): Response
+    {
+        return $this->render($response, 'formDispositivo', [
+            'titulo' => 'Registrar dispositivo',
+            'formMode' => 'create',
+            'deviceId' => null
+        ]);
+    }
+
+    public function editarDispositivo(Request $request, Response $response, array $args): Response
+    {
+        return $this->render($response, 'formDispositivo', [
+            'titulo' => 'Actualizar dispositivo',
+            'formMode' => 'edit',
+            'deviceId' => (int)$args['id']
+        ]);
+    }
+
     /**
      * Vista para HU3: Monitoreo en Tiempo Real
      */
@@ -42,7 +60,7 @@ class WebController
      */
     public function incidencias(Request $request, Response $response): Response
     {
-        return $this->render($response, 'incidencias', [
+        return $this->render($response, 'incidencias/incidencias', [
             'titulo' => 'Registro de Incidencias'
         ]);
     }

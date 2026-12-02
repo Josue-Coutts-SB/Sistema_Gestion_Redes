@@ -71,6 +71,9 @@ class DispositivoService
             $data['estado'] = $dispositivoActual['estado'];
         }
 
+        // El tipo es inmutable en HU2, incluso si el cliente altera el JSON.
+        $data['tipo'] = $dispositivoActual['tipo'];
+
         $this->repository->update($id, $data);
         return $this->repository->findById($id);
     }
