@@ -57,6 +57,7 @@ return function (App $app) {
             $incGroup->get('/metricas', [IncidenciaApiController::class, 'metrics']);              // Resumen de incidencias
             $incGroup->get('/{id:[A-Za-z0-9_-]+}', [IncidenciaApiController::class, 'show']);    // Detalle de una incidencia
             $incGroup->post('', [IncidenciaApiController::class, 'create']);                        // HU4: Registrar incidencia
+            $incGroup->patch('/{id:[0-9]+}/estado', [IncidenciaApiController::class, 'cambiarEstado']); // Actualizar estado (abierta, en proceso, resuelta)
             $incGroup->patch('/{id:[A-Za-z0-9_-]+}/estado', [IncidenciaApiController::class, 'cambiarEstado']); // Actualizar estado
         });
     });

@@ -67,7 +67,9 @@ class IncidenciaService
         return $this->incidenciaRepo->findById($id);
     }
 
+    public function actualizarEstado(int $id, string $estado): array
     public function actualizarEstado(string|int $id, string $estado): array
+
     {
         $id = (string)$id;
         $this->obtenerPorId($id);
@@ -80,8 +82,25 @@ class IncidenciaService
         return $this->incidenciaRepo->findById($id);
     }
 
+    public function eliminar(string|int $id): bool
+    {
+        $id = trim((string)$id);
+        $this->obtenerPorId($id);
+
+        if (!$this->incidenciaRepo->delete($id)) {
+            throw new InvalidArgumentException("La incidencia con ID {$id} no fue encontrada.");
+        }
+
+        return true;
+    }
+
     public function obtenerMetricas(): array
     {
         return $this->incidenciaRepo->getMetricas();
+    }
+
+    public function obtenerSiguienteId(): string
+    {
+        return $this->incidenciaRepo->generateNextId();
     }
 }

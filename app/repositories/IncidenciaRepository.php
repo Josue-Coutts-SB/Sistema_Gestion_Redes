@@ -87,25 +87,30 @@ class IncidenciaRepository
 
     public function update(string|int $id, array $data): bool
     {
-        $sql = "UPDATE incidencias
-                SET incid_titulo    = :incid_titulo,
-                    incid_desc      = :incid_desc,
-                    incid_tipo      = :incid_tipo,
-                    incid_prioridad = :incid_prioridad,
-                    incid_stat      = :incid_stat,
-                    incid_origen    = :incid_origen,
-                    incid_fesol     = :incid_fesol
-                WHERE incid_id = :incid_id";
+        $sql = "UPDATE incidencias 
+                SET titulo = :titulo, 
+                    descripcion = :descripcion, 
+                    gravedad = :gravedad, 
+                    estado = :estado,
+                    fecha_cierre = :fecha_cierre 
+                WHERE id = :id";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
-            'incid_id'        => (string)$id,
+            'id'           => $id,
+            'titulo'       => $data['titulo'],
+            'descripcion'  => $data['descripcion'],
+            'gravedad'     => $data['gravedad'],
+            'estado'       => $data['estado'],
+            'fecha_cierre' => $data['fecha_cierre'] ?? null
             'incid_titulo'    => $data['incid_titulo'] ?? $data['titulo'] ?? null,
             'incid_desc'      => $data['incid_desc'] ?? $data['descripcion'] ?? null,
             'incid_tipo'      => $this->normalizeChar($data['incid_tipo'] ?? $data['tipo'] ?? $data['categoria'] ?? null, 2),
             'incid_prioridad' => $this->normalizeChar($data['incid_prioridad'] ?? $data['prioridad'] ?? $data['gravedad'] ?? null, 2),
             'incid_stat'      => $this->normalizeChar($data['incid_stat'] ?? $data['estado'] ?? null, 1),
             'incid_origen'    => $this->normalizeChar($data['incid_origen'] ?? $data['origen'] ?? null, 1),
+            'incid_feing'     => $data['incid_feing'] ?? null,
             'incid_fesol'     => $data['incid_fesol'] ?? $data['fecha_cierre'] ?? null,
+
         ]);
     }
 
@@ -127,6 +132,14 @@ class IncidenciaRepository
         ]);
     }
 
+    public function delete(string|int $id): bool
+    {
+        $sql = "DELETE FROM incidencias WHERE incid_id = :incid_id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['incid_id' => trim((string)$id)]);
+        return $stmt->rowCount() > 0;
+    }
+
     public function getMetricas(): array
     {
         $totalStmt = $this->db->query("SELECT COUNT(*) as total FROM incidencias");
@@ -144,8 +157,6 @@ class IncidenciaRepository
             'por_estado' => $porEstado,
         ];
     }
-
-    private function generateNextId(): string
     {
         $stmt = $this->db->query("SELECT MAX(CAST(incid_id AS UNSIGNED)) FROM incidencias");
         $max = (int)$stmt->fetchColumn();

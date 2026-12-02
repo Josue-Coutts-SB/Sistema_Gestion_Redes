@@ -2,8 +2,11 @@
 
 namespace App\Controllers\Web;
 
+use App\Services\DispositivoService;
+use App\Services\IncidenciaService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Throwable;
 
 class WebController
 {
@@ -73,8 +76,27 @@ class WebController
      */
     public function nuevaIncidencia(Request $request, Response $response): Response
     {
+        $incidId = '';
+        $dispositivos = [];
+
+        try {
+            $incidenciaService = new IncidenciaService();
+            $incidId = $incidenciaService->obtenerSiguienteId();
+        } catch (Throwable) {
+            $incidId = '';
+        }
+
+        try {
+            $dispositivoService = new DispositivoService();
+            $dispositivos = $dispositivoService->obtenerTodos();
+        } catch (Throwable) {
+            $dispositivos = [];
+        }
+
         return $this->render($response, 'incidencias/formAgregarIncidencias', [
-            'titulo' => 'Registrar Incidencia - Gestión de Red'
+            'titulo' => 'Registrar Incidencia - Gestión de Red',
+            'incidId' => $incidId,
+            'dispositivos' => $dispositivos,
         ]);
     }
 
@@ -83,14 +105,39 @@ class WebController
      */
     public function editarIncidencia(Request $request, Response $response): Response
     {
+        $id = trim((string)($request->getQueryParams()['id'] ?? ''));
+        if ($id === '' || strlen($id) > 10 || !preg_match('/^[A-Za-z0-9_-]+$/', $id)) {
+            $response->getBody()->write('Se requiere un ID de incidencia válido.');
+            return $response->withStatus(400);
+        }
+
+        $incidencia = null;
+        $dispositivos = [];
+        $errorCarga = '';
+
+        try {
+            $incidenciaService = new IncidenciaService();
+            $incidencia = $incidenciaService->obtenerPorId($id);
+        } catch (Throwable $e) {
+            $errorCarga = $e->getMessage();
+        }
+
+        try {
+            $dispositivoService = new DispositivoService();
+            $dispositivos = $dispositivoService->obtenerTodos();
+        } catch (Throwable) {
+            $dispositivos = [];
+        }
+
         return $this->render($response, 'incidencias/formActualizarIncidencias', [
-            'titulo' => 'Actualizar Incidencia - Gestión de Red'
+            'titulo' => 'Actualizar Incidencia - Gestión de Red',
+            'incidenciaId' => $id,
+            'incidencia' => $incidencia,
+            'dispositivos' => $dispositivos,
+            'errorCarga' => $errorCarga,
         ]);
     }
 
-    /**
-     * Renderizador simple de plantillas PHP
-     */
     private function render(Response $response, string $vista, array $datos = []): Response
     {
         $archivoVista = __DIR__ . "/../../../resources/views/{$vista}.php";
