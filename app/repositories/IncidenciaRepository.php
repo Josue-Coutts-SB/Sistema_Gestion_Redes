@@ -65,6 +65,7 @@ class IncidenciaRepository
 
     public function update(int $id, array $data): bool
     {
+<<<<<<< Updated upstream
         $sql = "UPDATE incidencias 
                 SET titulo = :titulo, 
                     descripcion = :descripcion, 
@@ -80,6 +81,31 @@ class IncidenciaRepository
             'gravedad'     => $data['gravedad'],
             'estado'       => $data['estado'],
             'fecha_cierre' => $data['fecha_cierre'] ?? null
+=======
+        $sql = "UPDATE incidencias
+                SET dis_id          = :dis_id,
+                    incid_titulo    = :incid_titulo,
+                    incid_desc      = :incid_desc,
+                    incid_tipo      = :incid_tipo,
+                    incid_prioridad = :incid_prioridad,
+                    incid_stat      = :incid_stat,
+                    incid_origen    = :incid_origen,
+                    incid_feing     = :incid_feing,
+                    incid_fesol     = :incid_fesol
+                WHERE incid_id = :incid_id";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            'incid_id'        => (string)$id,
+            'dis_id'          => (string)($data['dis_id'] ?? $data['dispositivo_id'] ?? ''),
+            'incid_titulo'    => $data['incid_titulo'] ?? $data['titulo'] ?? null,
+            'incid_desc'      => $data['incid_desc'] ?? $data['descripcion'] ?? null,
+            'incid_tipo'      => $this->normalizeChar($data['incid_tipo'] ?? $data['tipo'] ?? $data['categoria'] ?? null, 2),
+            'incid_prioridad' => $this->normalizeChar($data['incid_prioridad'] ?? $data['prioridad'] ?? $data['gravedad'] ?? null, 2),
+            'incid_stat'      => $this->normalizeChar($data['incid_stat'] ?? $data['estado'] ?? null, 1),
+            'incid_origen'    => $this->normalizeChar($data['incid_origen'] ?? $data['origen'] ?? null, 1),
+            'incid_feing'     => $data['incid_feing'] ?? null,
+            'incid_fesol'     => $data['incid_fesol'] ?? $data['fecha_cierre'] ?? null,
+>>>>>>> Stashed changes
         ]);
     }
 
@@ -95,6 +121,14 @@ class IncidenciaRepository
             'estado'       => $estado,
             'fecha_cierre' => $fechaCierre
         ]);
+    }
+
+    public function delete(string|int $id): bool
+    {
+        $sql = "DELETE FROM incidencias WHERE incid_id = :incid_id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['incid_id' => trim((string)$id)]);
+        return $stmt->rowCount() > 0;
     }
 
     public function getMetricas(): array
@@ -113,4 +147,23 @@ class IncidenciaRepository
             'resueltas' => 0
         ];
     }
+<<<<<<< Updated upstream
+=======
+
+    public function generateNextId(): string
+    {
+        $stmt = $this->db->query("SELECT MAX(CAST(incid_id AS UNSIGNED)) FROM incidencias");
+        $max = (int)$stmt->fetchColumn();
+        return str_pad((string)($max + 1), 10, '0', STR_PAD_LEFT);
+    }
+
+    private function normalizeChar(mixed $value, int $length): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $trimmed = trim((string)$value);
+        return $trimmed === '' ? null : substr($trimmed, 0, $length);
+    }
+>>>>>>> Stashed changes
 }

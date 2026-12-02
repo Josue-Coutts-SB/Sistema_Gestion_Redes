@@ -64,6 +64,46 @@ class IncidenciaApiController extends BaseApiController
     }
 
     /**
+     * Actualizar una incidencia completa
+     * PUT /api/incidencias/{id}
+     */
+    public function update(Request $request, Response $response, array $args): Response
+    {
+        try {
+            $id = trim((string)$args['id']);
+            $data = (array)($request->getParsedBody() ?? []);
+            $actualizada = $this->service->actualizar($id, $data);
+
+            return $this->json($response, [
+                'mensaje' => 'Incidencia actualizada con éxito.',
+                'incidencia' => $actualizada
+            ], 200);
+        } catch (Throwable $e) {
+            return $this->error($response, $e->getMessage(), 422);
+        }
+    }
+
+    /**
+     * Eliminar una incidencia
+     * DELETE /api/incidencias/{id}
+     */
+    public function delete(Request $request, Response $response, array $args): Response
+    {
+        try {
+            $id = trim((string)$args['id']);
+            $this->service->eliminar($id);
+
+            return $this->json($response, [
+                'mensaje' => "Incidencia #{$id} eliminada correctamente.",
+            ], 200);
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($response, $e->getMessage(), 404);
+        } catch (Throwable $e) {
+            return $this->error($response, $e->getMessage(), 500);
+        }
+    }
+
+    /**
      * Actualizar estado de una incidencia
      * PATCH /api/incidencias/{id}/estado
      */
