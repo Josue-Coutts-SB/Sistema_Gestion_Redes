@@ -12,7 +12,7 @@ class WebController
      */
     public function dashboard(Request $request, Response $response): Response
     {
-        return $this->render($response, 'dashboard', [
+        return $this->render($response, 'dashboard/dashboard', [
             'titulo' => 'Panel Principal - Gestión de Red'
         ]);
     }
@@ -22,26 +22,29 @@ class WebController
      */
     public function dispositivos(Request $request, Response $response): Response
     {
-        return $this->render($response, 'dispositivos', [
+        return $this->render($response, 'dispositivos/dispositivos', [
             'titulo' => 'Gestión de Dispositivos de Red'
         ]);
     }
 
     public function nuevoDispositivo(Request $request, Response $response): Response
     {
-        return $this->render($response, 'formDispositivo', [
-            'titulo' => 'Registrar dispositivo',
-            'formMode' => 'create',
-            'deviceId' => null
+        return $this->render($response, 'dispositivos/formAgregarDispositivos', [
+            'titulo' => 'Agregar Dispositivo - Gestión de Red'
         ]);
     }
 
-    public function editarDispositivo(Request $request, Response $response, array $args): Response
+    public function editarDispositivo(Request $request, Response $response): Response
     {
-        return $this->render($response, 'formDispositivo', [
-            'titulo' => 'Actualizar dispositivo',
-            'formMode' => 'edit',
-            'deviceId' => (int)$args['id']
+        $id = trim((string)($request->getQueryParams()['id'] ?? ''));
+        if ($id === '' || strlen($id) > 5 || !preg_match('/^[A-Za-z0-9_-]+$/', $id)) {
+            $response->getBody()->write('Se requiere un ID de dispositivo válido.');
+            return $response->withStatus(400);
+        }
+
+        return $this->render($response, 'dispositivos/formActualizarDispositivos', [
+            'titulo' => 'Actualizar Dispositivo - Gestión de Red',
+            'deviceId' => $id,
         ]);
     }
 
@@ -50,7 +53,7 @@ class WebController
      */
     public function monitoreo(Request $request, Response $response): Response
     {
-        return $this->render($response, 'monitoreo', [
+        return $this->render($response, 'monitoreo/monitoreo', [
             'titulo' => 'Monitoreo en Tiempo Real de la Red'
         ]);
     }
@@ -62,6 +65,26 @@ class WebController
     {
         return $this->render($response, 'incidencias/incidencias', [
             'titulo' => 'Registro de Incidencias'
+        ]);
+    }
+
+    /**
+     * Vista de formulario para registrar una nueva incidencia (HU4)
+     */
+    public function nuevaIncidencia(Request $request, Response $response): Response
+    {
+        return $this->render($response, 'incidencias/formAgregarIncidencias', [
+            'titulo' => 'Registrar Incidencia - Gestión de Red'
+        ]);
+    }
+
+    /**
+     * Vista de formulario para actualizar una incidencia (HU4)
+     */
+    public function editarIncidencia(Request $request, Response $response): Response
+    {
+        return $this->render($response, 'incidencias/formActualizarIncidencias', [
+            'titulo' => 'Actualizar Incidencia - Gestión de Red'
         ]);
     }
 

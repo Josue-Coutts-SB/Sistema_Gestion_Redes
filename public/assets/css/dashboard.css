@@ -1,0 +1,340 @@
+.dashboard-shell {
+    min-width: 0;
+    background: #f5f7fa;
+}
+
+.dashboard-page {
+    width: min(1240px, 100%);
+    margin: 0 auto;
+    padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 2rem;
+}
+
+.dashboard-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.dashboard-search {
+    display: flex;
+    width: min(100%, 300px);
+    min-height: 38px;
+    align-items: center;
+    gap: .55rem;
+    padding: 0 .75rem;
+    border: 1px solid #dfe4eb;
+    border-radius: .45rem;
+    background: #fff;
+    color: #788496;
+}
+
+.dashboard-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #263246;
+    font-size: .75rem;
+}
+
+.dashboard-search input::placeholder {
+    color: #8a94a3;
+}
+
+.dashboard-monitor-button {
+    min-height: 36px;
+    padding: .45rem .8rem;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.dashboard-card {
+    border: 1px solid #e4e9f0;
+    border-radius: .8rem;
+    background: #fff;
+    box-shadow: 0 .25rem .8rem rgb(15 23 42 / 5%);
+}
+
+.metric-card {
+    display: flex;
+    min-height: 104px;
+    flex-direction: column;
+    padding: .85rem 1rem;
+}
+
+.metric-label {
+    color: #6f7a8a;
+    font-size: .69rem;
+}
+
+.metric-value {
+    margin-top: .18rem;
+    color: #172033;
+    font-size: 1.35rem;
+    font-weight: 750;
+    line-height: 1.15;
+}
+
+.metric-caption {
+    margin-top: auto;
+    padding-top: .4rem;
+    color: #7d8796;
+    font-size: .63rem;
+}
+
+.dashboard-content {
+    margin-top: .1rem;
+}
+
+.dashboard-section {
+    margin-top: .25rem;
+}
+
+.section-heading {
+    display: flex;
+    min-height: 32px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.section-heading h1,
+.section-heading h2,
+.quick-access h2,
+.notification-card h2 {
+    margin: 0;
+    color: #1c2738;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.section-heading a,
+.section-heading > span {
+    color: #788496;
+    font-size: .65rem;
+    text-decoration: none;
+}
+
+.section-heading a:hover {
+    color: var(--bs-primary);
+}
+
+.device-list {
+    overflow: hidden;
+    padding: 0 .9rem;
+}
+
+.device-row {
+    display: flex;
+    min-height: 59px;
+    align-items: center;
+    gap: .7rem;
+    border-bottom: 1px solid #edf0f4;
+    color: inherit;
+    text-decoration: none;
+}
+
+.device-row:last-child {
+    border-bottom: 0;
+}
+
+.device-row:hover .device-info strong,
+.quick-link:hover strong {
+    color: var(--bs-primary);
+}
+
+.device-icon {
+    display: inline-flex;
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+    align-items: center;
+    justify-content: center;
+    border-radius: .55rem;
+    font-size: .78rem;
+}
+
+.device-icon-blue {
+    background: #e8f4fc;
+    color: #2781c5;
+}
+
+.device-icon-purple {
+    background: #f3eafd;
+    color: #8e51d4;
+}
+
+.device-icon-green {
+    background: #e6f8ef;
+    color: #20a46b;
+}
+
+.device-info {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: .12rem;
+}
+
+.device-info strong,
+.quick-link strong {
+    overflow: hidden;
+    color: #263246;
+    font-size: .7rem;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.device-info small,
+.quick-link small {
+    color: #8490a2;
+    font-size: .63rem;
+}
+
+.device-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .62rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.device-status > i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-connected {
+    color: #168a5b;
+}
+
+.status-pending {
+    color: #c77908;
+}
+
+.status-disconnected {
+    color: #d83434;
+}
+
+.status-section {
+    margin-top: .9rem;
+}
+
+.status-device-card {
+    display: flex;
+    min-height: 72px;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .75rem;
+}
+
+.status-device-card .device-info {
+    align-items: flex-start;
+}
+
+.status-device-card .device-status {
+    margin-top: .25rem;
+}
+
+.dashboard-aside {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    padding-top: .25rem;
+}
+
+.quick-access,
+.notification-card {
+    padding: .9rem;
+}
+
+.quick-access h2,
+.notification-card h2 {
+    margin-bottom: .65rem;
+}
+
+.quick-link {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: .6rem;
+    padding: .45rem .55rem;
+    border-radius: .55rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.quick-link + .quick-link {
+    margin-top: .25rem;
+}
+
+.quick-link:hover {
+    background: #f7f9fc;
+}
+
+.quick-link > span:nth-child(2) {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: .08rem;
+}
+
+.quick-link .device-icon {
+    width: 29px;
+    height: 29px;
+    flex-basis: 29px;
+    font-size: .72rem;
+}
+
+.quick-chevron {
+    color: #8993a2;
+    font-size: .65rem;
+}
+
+.notification-card p {
+    margin: 0 0 .6rem;
+    color: #6f7a8a;
+    font-size: .68rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 575.98px) {
+    .dashboard-page {
+        padding: 1rem .75rem 1.5rem;
+    }
+
+    .metric-card {
+        min-height: 96px;
+        padding: .7rem;
+    }
+
+    .device-list {
+        padding: 0 .65rem;
+    }
+
+    .device-row {
+        gap: .5rem;
+    }
+
+    .device-status {
+        font-size: .58rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-page *,
+    .dashboard-page *::before,
+    .dashboard-page *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}

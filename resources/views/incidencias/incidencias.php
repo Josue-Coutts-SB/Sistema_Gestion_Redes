@@ -2,7 +2,8 @@
 $tituloPagina = $titulo ?? 'Incidencias - Sistema de Gestión de Redes';
 $paginaActual = 'incidencias';
 include __DIR__ . '/../layouts/sidebar.php';
-$urlIncidencias = $basePath . '/incidencias';
+$urlNuevaIncidencia = htmlspecialchars($basePath . '/incidencias/nueva', ENT_QUOTES, 'UTF-8');
+$urlEditarIncidencia = htmlspecialchars($basePath . '/incidencias/editar', ENT_QUOTES, 'UTF-8');
 ?>
 
 <div class="flex-grow-1 d-flex flex-column">
@@ -14,7 +15,7 @@ $urlIncidencias = $basePath . '/incidencias';
                 <h1 class="h5 fw-bold mb-1">Incidencias</h1>
                 <p class="text-secondary small mb-0">Consulta y organiza los reportes de fallas de tus dispositivos.</p>
             </div>
-            <a href="formAgregarIncidencias.php" class="btn btn-primary fw-semibold">
+            <a href="<?= $urlNuevaIncidencia ?>" class="btn btn-primary fw-semibold">
                 <i class="fa-solid fa-plus me-1" aria-hidden="true"></i> Registrar incidencia
             </a>
         </div>
@@ -79,7 +80,7 @@ $urlIncidencias = $basePath . '/incidencias';
                         <td>Conectividad</td>
                         <td class="text-center"><span class="badge text-bg-warning">Pendiente</span></td>
                         <td class="text-center">
-                            <a href="formActualizarIncidencias.php" class="btn btn-sm btn-outline-primary" aria-label="Actualizar incidencia de Router principal" title="Actualizar">
+                            <a href="<?= $urlEditarIncidencia ?>" class="btn btn-sm btn-outline-primary" aria-label="Actualizar incidencia de Router principal" title="Actualizar">
                                 <i class="fa-solid fa-pen" aria-hidden="true"></i>
                             </a>
                         </td>
@@ -94,7 +95,7 @@ $urlIncidencias = $basePath . '/incidencias';
                         <td>Hardware</td>
                         <td class="text-center"><span class="badge text-bg-info">En atención</span></td>
                         <td class="text-center">
-                            <a href="formActualizarIncidencias.php" class="btn btn-sm btn-outline-primary" aria-label="Actualizar incidencia de Switch planta baja" title="Actualizar">
+                            <a href="<?= $urlEditarIncidencia ?>" class="btn btn-sm btn-outline-primary" aria-label="Actualizar incidencia de Switch planta baja" title="Actualizar">
                                 <i class="fa-solid fa-pen" aria-hidden="true"></i>
                             </a>
                         </td>
@@ -109,7 +110,7 @@ $urlIncidencias = $basePath . '/incidencias';
                         <td>Rendimiento</td>
                         <td class="text-center"><span class="badge text-bg-success">Solucionada</span></td>
                         <td class="text-center">
-                            <a href="formActualizarIncidencias.php" class="btn btn-sm btn-outline-primary" aria-label="Actualizar incidencia de AP recepción" title="Actualizar">
+                            <a href="<?= $urlEditarIncidencia ?>" class="btn btn-sm btn-outline-primary" aria-label="Actualizar incidencia de AP recepción" title="Actualizar">
                                 <i class="fa-solid fa-pen" aria-hidden="true"></i>
                             </a>
                         </td>
