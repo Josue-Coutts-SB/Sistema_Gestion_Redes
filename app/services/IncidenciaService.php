@@ -67,6 +67,51 @@ class IncidenciaService
         return $this->incidenciaRepo->findById($id);
     }
 
+    public function actualizar(string|int $id, array $data): array
+    {
+        $id = trim((string)$id);
+        $actual = $this->obtenerPorId($id);
+
+        $dispId = trim((string)($data['dis_id'] ?? $data['dispositivo_id'] ?? $actual['dis_id'] ?? ''));
+        if ($dispId === '') {
+            throw new InvalidArgumentException("Debe seleccionar un dispositivo afectado.");
+        }
+
+        $dispositivo = $this->dispositivoRepo->findById($dispId);
+        if (!$dispositivo) {
+            throw new InvalidArgumentException("El dispositivo seleccionado (ID: {$dispId}) no existe.");
+        }
+
+        $titulo = trim((string)($data['incid_titulo'] ?? $data['titulo'] ?? ''));
+        if ($titulo === '') {
+            throw new InvalidArgumentException("El título de la incidencia es obligatorio.");
+        }
+
+        $descripcion = trim((string)($data['incid_desc'] ?? $data['descripcion'] ?? ''));
+        if ($descripcion === '') {
+            throw new InvalidArgumentException("La descripción de la incidencia es obligatoria.");
+        }
+
+        $estado = strtoupper(trim((string)($data['incid_stat'] ?? $data['estado'] ?? $actual['incid_stat'] ?? 'P')));
+        $esCerrada = in_array($estado, ['T', 'C', '3', 'R', 'S', '0'], true);
+
+        $payload = [
+            'dis_id'          => $dispId,
+            'incid_titulo'    => $titulo,
+            'incid_desc'      => $descripcion,
+            'incid_tipo'      => $data['incid_tipo'] ?? $data['tipo'] ?? $data['categoria'] ?? $actual['incid_tipo'] ?? null,
+            'incid_prioridad' => $data['incid_prioridad'] ?? $data['prioridad'] ?? $data['gravedad'] ?? $actual['incid_prioridad'] ?? 'MD',
+            'incid_stat'      => $estado,
+            'incid_origen'    => $data['incid_origen'] ?? $data['origen'] ?? $actual['incid_origen'] ?? 'M',
+            'incid_fesol'     => $esCerrada
+                ? ($data['incid_fesol'] ?? $actual['incid_fesol'] ?? date('Y-m-d H:i:s'))
+                : null,
+        ];
+
+        $this->incidenciaRepo->update($id, $payload);
+        return $this->incidenciaRepo->findById($id);
+    }
+
     public function actualizarEstado(string|int $id, string $estado): array
     {
         $id = (string)$id;

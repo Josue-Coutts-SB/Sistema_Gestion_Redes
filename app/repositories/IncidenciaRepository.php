@@ -56,6 +56,20 @@ class IncidenciaRepository
         return $stmt->fetchAll();
     }
 
+    /**
+     * Verifica si el dispositivo ya tiene una incidencia en proceso ('P').
+     */
+    public function existeEnProcesoPorDispositivo(string|int $dispositivoId): bool
+    {
+        $sql = "SELECT 1
+                FROM incidencias
+                WHERE dis_id = :dis_id AND UPPER(incid_stat) = 'P'
+                LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['dis_id' => trim((string)$dispositivoId)]);
+        return (bool)$stmt->fetchColumn();
+    }
+
     public function create(array $data): string
     {
         $id = isset($data['incid_id']) && trim((string)$data['incid_id']) !== ''
@@ -88,7 +102,8 @@ class IncidenciaRepository
     public function update(string|int $id, array $data): bool
     {
         $sql = "UPDATE incidencias
-                SET incid_titulo    = :incid_titulo,
+                SET dis_id          = COALESCE(:dis_id, dis_id),
+                    incid_titulo    = :incid_titulo,
                     incid_desc      = :incid_desc,
                     incid_tipo      = :incid_tipo,
                     incid_prioridad = :incid_prioridad,
@@ -97,8 +112,12 @@ class IncidenciaRepository
                     incid_fesol     = :incid_fesol
                 WHERE incid_id = :incid_id";
         $stmt = $this->db->prepare($sql);
+        $disId = isset($data['dis_id']) && trim((string)$data['dis_id']) !== ''
+            ? trim((string)$data['dis_id'])
+            : null;
         return $stmt->execute([
             'incid_id'        => (string)$id,
+            'dis_id'          => $disId,
             'incid_titulo'    => $data['incid_titulo'] ?? $data['titulo'] ?? null,
             'incid_desc'      => $data['incid_desc'] ?? $data['descripcion'] ?? null,
             'incid_tipo'      => $this->normalizeChar($data['incid_tipo'] ?? $data['tipo'] ?? $data['categoria'] ?? null, 2),

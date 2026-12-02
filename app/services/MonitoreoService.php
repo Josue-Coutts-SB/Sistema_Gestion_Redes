@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\DispositivoRepository;
+use App\Repositories\IncidenciaRepository;
 use App\Repositories\MonitoreoRepository;
 use InvalidArgumentException;
 
@@ -10,13 +11,16 @@ class MonitoreoService
 {
     private DispositivoRepository $dispositivoRepo;
     private MonitoreoRepository $monitoreoRepo;
+    private IncidenciaRepository $incidenciaRepo;
 
     public function __construct(
         ?DispositivoRepository $dispositivoRepo = null,
-        ?MonitoreoRepository $monitoreoRepo = null
+        ?MonitoreoRepository $monitoreoRepo = null,
+        ?IncidenciaRepository $incidenciaRepo = null
     ) {
         $this->dispositivoRepo = $dispositivoRepo ?? new DispositivoRepository();
         $this->monitoreoRepo = $monitoreoRepo ?? new MonitoreoRepository();
+        $this->incidenciaRepo = $incidenciaRepo ?? new IncidenciaRepository();
     }
 
     /**
@@ -56,16 +60,25 @@ class MonitoreoService
             $resultado['latencia_ms']
         );
 
+        // Si mon_conexion es 04 (Lenta) o 05 (Sin conexión), registrar incidencia automática
+        $incidenciaGenerada = $this->registrarIncidenciaAutomaticaSiAplica(
+            $disId,
+            $dispositivo,
+            $codigo,
+            $resultado
+        );
+
         return [
-            'dis_id'      => $disId,
-            'dis_nombre'  => $dispositivo['dis_nombre'] ?? null,
-            'dis_ip'      => $ip,
-            'dis_stat'    => $this->codigoEstado($resultado['estado']),
-            'estado'      => $resultado['estado'],
-            'codigo'      => $codigo,
-            'latencia_ms' => $resultado['latencia_ms'],
-            'detalles'    => $resultado['detalles'],
-            'fecha'       => date('Y-m-d H:i:s'),
+            'dis_id'              => $disId,
+            'dis_nombre'          => $dispositivo['dis_nombre'] ?? null,
+            'dis_ip'              => $ip,
+            'dis_stat'            => $this->codigoEstado($resultado['estado']),
+            'estado'              => $resultado['estado'],
+            'codigo'              => $codigo,
+            'latencia_ms'         => $resultado['latencia_ms'],
+            'detalles'            => $resultado['detalles'],
+            'fecha'               => date('Y-m-d H:i:s'),
+            'incidencia_generada' => $incidenciaGenerada,
         ];
     }
 
@@ -106,6 +119,49 @@ class MonitoreoService
     public function obtenerHistorialDispositivo(string|int $dispositivoId, int $limit = 10): array
     {
         return $this->monitoreoRepo->findPorDispositivo($dispositivoId, $limit);
+    }
+
+    /**
+     * Genera una incidencia automática si mon_conexion es 04 (Lenta) o 05 (Sin conexión)
+     * y el dispositivo no tiene ya una incidencia en proceso ('P').
+     */
+    private function registrarIncidenciaAutomaticaSiAplica(
+        string $disId,
+        array $dispositivo,
+        string $codigoConexion,
+        array $resultado
+    ): ?string {
+        if (!in_array($codigoConexion, ['04', '05'], true)) {
+            return null;
+        }
+
+        if ($this->incidenciaRepo->existeEnProcesoPorDispositivo($disId)) {
+            return null;
+        }
+
+        $nombre = trim((string)($dispositivo['dis_nombre'] ?? $disId));
+        $ip = trim((string)($dispositivo['dis_ip'] ?? ''));
+
+        if ($codigoConexion === '05') {
+            $titulo = "Falla de conectividad en {$nombre}";
+            $descripcion = "El monitoreo automático detectó que el dispositivo {$nombre} ({$ip}) se encuentra sin conexión.";
+            $categoria = '01'; // Conectividad
+        } else {
+            $latencia = $resultado['latencia_ms'] !== null ? "{$resultado['latencia_ms']} ms" : 'alta';
+            $titulo = "Rendimiento lento en {$nombre}";
+            $descripcion = "El monitoreo automático detectó conexión lenta en {$nombre} ({$ip}) con latencia de {$latencia}.";
+            $categoria = '02'; // Rendimiento
+        }
+
+        return $this->incidenciaRepo->create([
+            'dis_id'          => $disId,
+            'incid_titulo'    => mb_substr($titulo, 0, 150),
+            'incid_desc'      => mb_substr($descripcion, 0, 250),
+            'incid_tipo'      => $categoria,
+            'incid_prioridad' => 'MD', // Media
+            'incid_stat'      => 'P',  // En proceso
+            'incid_origen'    => 'A',  // Automática
+        ]);
     }
 
     /**
