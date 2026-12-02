@@ -3,11 +3,21 @@
  */
 
 const CATEGORIAS_INCIDENCIA = {
+<<<<<<< HEAD
+=======
+  "01": "Conectividad",
+  "02": "Rendimiento",
+  "03": "Hardware",
+  "04": "Configuración",
+  "05": "Seguridad",
+  "06": "Otro",
+>>>>>>> f00ae3fa27a6071435174a089cf88c1b442ad988
   CN: "Conectividad",
   CO: "Conectividad",
   HW: "Hardware",
   RD: "Rendimiento",
   RE: "Rendimiento",
+<<<<<<< HEAD
   SG: "Seguridad",
   SE: "Seguridad",
   OT: "Otra",
@@ -22,6 +32,21 @@ const ESTADOS_INCIDENCIA = {
   "3": { texto: "Solucionada", clase: "text-bg-success" },
   S: { texto: "Solucionada", clase: "text-bg-success" },
   R: { texto: "Solucionada", clase: "text-bg-success" },
+=======
+  CF: "Configuración",
+  SG: "Seguridad",
+  SE: "Seguridad",
+  OT: "Otro",
+};
+
+const ESTADOS_INCIDENCIA = {
+  P: { texto: "En proceso", clase: "text-bg-warning" },
+  T: { texto: "Terminada", clase: "text-bg-success" },
+  C: { texto: "Cerrada", clase: "text-bg-secondary" },
+  "1": { texto: "En proceso", clase: "text-bg-warning" },
+  "2": { texto: "En proceso", clase: "text-bg-warning" },
+  "3": { texto: "Terminada", clase: "text-bg-success" },
+>>>>>>> f00ae3fa27a6071435174a089cf88c1b442ad988
   "0": { texto: "Cerrada", clase: "text-bg-secondary" },
 };
 
@@ -56,7 +81,11 @@ function formatearFechaIncidencia(fechaSql) {
 /**
  * Construye una fila <tr> con los campos de la incidencia.
  */
+<<<<<<< HEAD
 function crearFilaIncidencia(incidencia) {
+=======
+function crearFilaIncidencia(incidencia, editUrl = "incidencias/editar") {
+>>>>>>> f00ae3fa27a6071435174a089cf88c1b442ad988
   const id = escapeHtml(incidencia.incid_id);
   const dispositivo = escapeHtml(
     incidencia.dispositivo_nombre || incidencia.dis_id || "Sin dispositivo"
@@ -86,7 +115,11 @@ function crearFilaIncidencia(incidencia) {
         <span class="badge ${estado.clase}">${escapeHtml(estado.texto)}</span>
       </td>
       <td class="text-center">
+<<<<<<< HEAD
         <a href="formActualizarIncidencias.php?id=${encodeURIComponent(incidencia.incid_id ?? "")}"
+=======
+        <a href="${escapeHtml(editUrl)}?id=${encodeURIComponent(incidencia.incid_id ?? "")}"
+>>>>>>> f00ae3fa27a6071435174a089cf88c1b442ad988
            class="btn btn-sm btn-outline-primary"
            aria-label="Actualizar incidencia de ${dispositivo}"
            title="Actualizar">
@@ -114,7 +147,14 @@ function renderizarIncidencias(incidencias, tbody) {
     return;
   }
 
+<<<<<<< HEAD
   tbody.innerHTML = incidencias.map(crearFilaIncidencia).join("");
+=======
+  const editUrl = tbody.dataset.editUrl || "incidencias/editar";
+  tbody.innerHTML = incidencias
+    .map((inc) => crearFilaIncidencia(inc, editUrl))
+    .join("");
+>>>>>>> f00ae3fa27a6071435174a089cf88c1b442ad988
 }
 
 function aplicarFiltrosIncidencias() {

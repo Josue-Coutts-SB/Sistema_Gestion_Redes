@@ -90,6 +90,17 @@ Sistema_Gestion_Redes/
 - `DELETE /api/dispositivos/{id}`: Eliminar un dispositivo.
 - `GET /api/dispositivos/{id}/incidencias`: Incidencias vinculadas a un equipo.
 
+#### Registrar dispositivo
+
+`POST /api/dispositivos` recibe JSON con `nombre`, `tipo` (`PC`, `SW`, `LA`, `RO` o `AP`), `ip` IPv4 y `ubicacion`. `obs` es opcional; también se aceptan `mac`, `sisop` e `img`, que quedan en `NULL` cuando están vacíos.
+
+- `201`: registro creado y monitoreo inicial `05` agregado en la misma transacción.
+- `400`: cuerpo vacío o JSON inválido.
+- `422`: campos incompletos, tipo/IP inválidos o IP duplicada.
+- `500`: error de base de datos o de registro.
+
+Al actualizar una base existente, aplica una vez `database/migrations/001_make_dis_img_nullable.sql`; permite almacenar `NULL` en `dis_img`, como requiere el registro.
+
 ### Monitoreo en Tiempo Real (HU3)
 
 - `POST /api/monitoreo/ping/{id}`: Ejecutar ping y verificación en vivo a un dispositivo (**HU3**).

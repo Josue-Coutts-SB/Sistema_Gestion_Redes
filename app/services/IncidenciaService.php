@@ -24,18 +24,18 @@ class IncidenciaService
         return $this->incidenciaRepo->findAll();
     }
 
-    public function obtenerPorId(int $id): ?array
+    public function obtenerPorId(string|int $id): ?array
     {
-        $incidencia = $this->incidenciaRepo->findById($id);
+        $incidencia = $this->incidenciaRepo->findById((string)$id);
         if (!$incidencia) {
             throw new InvalidArgumentException("La incidencia con ID {$id} no fue encontrada.");
         }
         return $incidencia;
     }
 
-    public function obtenerPorDispositivo(int $dispositivoId): array
+    public function obtenerPorDispositivo(string|int $dispositivoId): array
     {
-        return $this->incidenciaRepo->findPorDispositivo($dispositivoId);
+        return $this->incidenciaRepo->findPorDispositivo((string)$dispositivoId);
     }
 
     /**
@@ -43,46 +43,37 @@ class IncidenciaService
      */
     public function registrar(array $data): array
     {
-        if (empty($data['dispositivo_id'])) {
+        $dispId = trim((string)($data['dis_id'] ?? $data['dispositivo_id'] ?? ''));
+        if ($dispId === '') {
             throw new InvalidArgumentException("Debe seleccionar un dispositivo afectado.");
         }
 
-        $dispId = (int)$data['dispositivo_id'];
         $dispositivo = $this->dispositivoRepo->findById($dispId);
         if (!$dispositivo) {
             throw new InvalidArgumentException("El dispositivo seleccionado (ID: {$dispId}) no existe.");
         }
 
-        if (empty(trim($data['titulo'] ?? ''))) {
+        $titulo = trim((string)($data['incid_titulo'] ?? $data['titulo'] ?? ''));
+        if ($titulo === '') {
             throw new InvalidArgumentException("El título de la incidencia es obligatorio.");
         }
 
-        if (empty(trim($data['descripcion'] ?? ''))) {
+        $descripcion = trim((string)($data['incid_desc'] ?? $data['descripcion'] ?? ''));
+        if ($descripcion === '') {
             throw new InvalidArgumentException("La descripción de la incidencia es obligatoria.");
-        }
-
-        $gravedadesPermitidas = ['baja', 'media', 'alta', 'critica'];
-        $gravedad = strtolower(trim($data['gravedad'] ?? 'media'));
-        if (!in_array($gravedad, $gravedadesPermitidas, true)) {
-            $gravedad = 'media';
-        }
-        $data['gravedad'] = $gravedad;
-
-        if (empty($data['estado'])) {
-            $data['estado'] = 'abierta';
         }
 
         $id = $this->incidenciaRepo->create($data);
         return $this->incidenciaRepo->findById($id);
     }
 
-    public function actualizarEstado(int $id, string $estado): array
+    public function actualizarEstado(string|int $id, string $estado): array
     {
+        $id = (string)$id;
         $this->obtenerPorId($id);
 
-        $estadosValidos = ['abierta', 'en_proceso', 'resuelta'];
-        if (!in_array($estado, $estadosValidos, true)) {
-            throw new InvalidArgumentException("Estado de incidencia inválido. Permitidos: " . implode(', ', $estadosValidos));
+        if (trim($estado) === '') {
+            throw new InvalidArgumentException("El estado de incidencia es obligatorio.");
         }
 
         $this->incidenciaRepo->cambiarEstado($id, $estado);
