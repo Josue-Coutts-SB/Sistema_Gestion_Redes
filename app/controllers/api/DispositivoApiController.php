@@ -4,6 +4,7 @@ namespace App\Controllers\Api;
 
 use App\Exceptions\ValidationException;
 use App\Services\DispositivoService;
+use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use JsonException;
@@ -40,7 +41,7 @@ class DispositivoApiController extends BaseApiController
     {
         try {
             $id = trim((string)$args['id']);
-            $dispositivo = $this->service->obtenerPorId($id);
+            $dispositivo = $this->getService()->obtenerPorId($id);
             return $this->json($response, $dispositivo);
         } catch (Throwable $e) {
             return $this->error($response, $e->getMessage(), 404);
@@ -99,6 +100,12 @@ class DispositivoApiController extends BaseApiController
                 'message' => $e->getMessage(),
                 'errors' => $e->getErrors(),
             ], 422);
+        } catch (InvalidArgumentException $e) {
+            return $this->createJson($response, [
+                'status' => 'error',
+                'message' => $e->getMessage(),
+                'errors' => null,
+            ], 422);
         } catch (Throwable $e) {
             return $this->createJson($response, [
                 'status' => 'error',
@@ -143,7 +150,7 @@ class DispositivoApiController extends BaseApiController
     {
         try {
             $id = trim((string)$args['id']);
-            $this->service->eliminar($id);
+            $this->getService()->eliminar($id);
             return $this->json($response, [
                 'mensaje' => "Dispositivo con ID {$id} eliminado correctamente."
             ], 200);

@@ -3,10 +3,12 @@
  */
 
 const TIPOS_DISPOSITIVO = {
+  RO: { icono: "fa-wifi", clase: "bg-info-subtle text-info", etiqueta: "Router" },
   RT: { icono: "fa-wifi", clase: "bg-info-subtle text-info", etiqueta: "Router" },
   SW: { icono: "fa-network-wired", clase: "bg-primary-subtle text-primary", etiqueta: "Switch" },
   AP: { icono: "fa-tower-broadcast", clase: "bg-success-subtle text-success", etiqueta: "Punto de acceso" },
   PC: { icono: "fa-desktop", clase: "bg-primary-subtle text-primary", etiqueta: "Computadora" },
+  LA: { icono: "fa-laptop", clase: "bg-primary-subtle text-primary", etiqueta: "Laptop" },
   SR: { icono: "fa-server", clase: "bg-secondary-subtle text-secondary", etiqueta: "Servidor" },
 };
 

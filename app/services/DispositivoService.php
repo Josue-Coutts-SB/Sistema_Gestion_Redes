@@ -17,12 +17,12 @@ class DispositivoService
 
     public function obtenerTodos(): array
     {
-        return $this->getRepository()->findAllRegistrados();
+        return $this->getRepository()->findAll();
     }
 
     public function obtenerPorId(string|int $id): ?array
     {
-        $dispositivo = $this->repository->findById((string)$id);
+        $dispositivo = $this->getRepository()->findById((string)$id);
         if (!$dispositivo) {
             throw new InvalidArgumentException("El dispositivo con ID {$id} no fue encontrado.");
         }
@@ -39,7 +39,7 @@ class DispositivoService
         $ip = trim((string)($data['dis_ip'] ?? $data['ip'] ?? ''));
 
         // Validar unicidad de IP
-        $existente = $this->repository->findByIp($ip);
+        $existente = $this->getRepository()->findByIp($ip);
         if ($existente) {
             $nombreExistente = $existente['dis_nombre'] ?? $existente['dis_id'];
             throw new InvalidArgumentException("La dirección IP '{$ip}' ya está asignada al dispositivo '{$nombreExistente}'.");
@@ -50,8 +50,8 @@ class DispositivoService
             $data['dis_stat'] = '1';
         }
 
-        $id = $this->repository->create($data);
-        return $this->repository->findById($id);
+        $id = $this->getRepository()->create($data);
+        return $this->getRepository()->findById($id);
     }
 
     /**
@@ -67,7 +67,7 @@ class DispositivoService
 
         // Si la IP cambió, verificar que la nueva IP no esté tomada por otro dispositivo
         if ($ip !== ($dispositivoActual['dis_ip'] ?? '')) {
-            $existente = $this->repository->findByIp($ip);
+            $existente = $this->getRepository()->findByIp($ip);
             if ($existente && (string)$existente['dis_id'] !== $id) {
                 throw new InvalidArgumentException("La dirección IP '{$ip}' ya está en uso por otro dispositivo.");
             }
@@ -91,7 +91,7 @@ class DispositivoService
     public function eliminar(string|int $id): bool
     {
         $this->obtenerPorId((string)$id);
-        return $this->repository->delete((string)$id);
+        return $this->getRepository()->delete((string)$id);
     }
 
     public function obtenerMetricas(): array
