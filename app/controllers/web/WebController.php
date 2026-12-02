@@ -15,7 +15,7 @@ class WebController
      */
     public function dashboard(Request $request, Response $response): Response
     {
-        return $this->render($response, 'dashboard', [
+        return $this->render($response, 'dashboard/dashboard', [
             'titulo' => 'Panel Principal - Gestión de Red'
         ]);
     }
@@ -25,8 +25,29 @@ class WebController
      */
     public function dispositivos(Request $request, Response $response): Response
     {
-        return $this->render($response, 'dispositivos', [
+        return $this->render($response, 'dispositivos/dispositivos', [
             'titulo' => 'Gestión de Dispositivos de Red'
+        ]);
+    }
+
+    public function nuevoDispositivo(Request $request, Response $response): Response
+    {
+        return $this->render($response, 'dispositivos/formAgregarDispositivos', [
+            'titulo' => 'Agregar Dispositivo - Gestión de Red'
+        ]);
+    }
+
+    public function editarDispositivo(Request $request, Response $response): Response
+    {
+        $id = trim((string)($request->getQueryParams()['id'] ?? ''));
+        if ($id === '' || strlen($id) > 5 || !preg_match('/^[A-Za-z0-9_-]+$/', $id)) {
+            $response->getBody()->write('Se requiere un ID de dispositivo válido.');
+            return $response->withStatus(400);
+        }
+
+        return $this->render($response, 'dispositivos/formActualizarDispositivos', [
+            'titulo' => 'Actualizar Dispositivo - Gestión de Red',
+            'deviceId' => $id,
         ]);
     }
 
@@ -35,7 +56,7 @@ class WebController
      */
     public function monitoreo(Request $request, Response $response): Response
     {
-        return $this->render($response, 'monitoreo', [
+        return $this->render($response, 'monitoreo/monitoreo', [
             'titulo' => 'Monitoreo en Tiempo Real de la Red'
         ]);
     }
@@ -45,14 +66,12 @@ class WebController
      */
     public function incidencias(Request $request, Response $response): Response
     {
-        return $this->render($response, 'incidencias', [
+        return $this->render($response, 'incidencias/incidencias', [
             'titulo' => 'Registro de Incidencias'
         ]);
     }
 
     /**
-<<<<<<< Updated upstream
-=======
      * Vista de formulario para registrar una nueva incidencia (HU4)
      */
     public function nuevaIncidencia(Request $request, Response $response): Response
@@ -119,10 +138,6 @@ class WebController
         ]);
     }
 
-    /**
->>>>>>> Stashed changes
-     * Renderizador simple de plantillas PHP
-     */
     private function render(Response $response, string $vista, array $datos = []): Response
     {
         $archivoVista = __DIR__ . "/../../../resources/views/{$vista}.php";
