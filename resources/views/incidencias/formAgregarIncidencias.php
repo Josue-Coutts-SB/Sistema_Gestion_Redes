@@ -116,12 +116,12 @@ if ($incidIdValor === null || $dispositivosLista === null) {
                             <label for="incid_tipo" class="form-label fw-semibold">Tipo o categoría *</label>
                             <select id="incid_tipo" name="incid_tipo" class="form-select" required aria-describedby="incid_tipoError">
                                 <option value="" selected disabled>Selecciona una categoría</option>
-                                <option value="CN">Conectividad</option>
-                                <option value="HW">Hardware</option>
-                                <option value="RD">Rendimiento</option>
-                                <option value="CF">Configuración</option>
-                                <option value="SG">Seguridad</option>
-                                <option value="OT">Otro</option>
+                                <option value="01">Conectividad</option>
+                                <option value="02">Rendimiento</option>
+                                <option value="03">Hardware</option>
+                                <option value="04">Configuración</option>
+                                <option value="05">Seguridad</option>
+                                <option value="06">Otro</option>
                             </select>
                             <div class="invalid-feedback" id="incid_tipoError">Selecciona un tipo o categoría.</div>
                         </div>
@@ -140,9 +140,9 @@ if ($incidIdValor === null || $dispositivosLista === null) {
                             <label for="incid_stat" class="form-label fw-semibold">Estado *</label>
                             <select id="incid_stat" name="incid_stat" class="form-select" required aria-describedby="incid_statError">
                                 <option value="" selected disabled>Selecciona un estado</option>
-                                <option value="1">Pendiente</option>
-                                <option value="2">En atención</option>
-                                <option value="3">Solucionada</option>
+                                <option value="P">En proceso</option>
+                                <option value="T">Terminada</option>
+                                <option value="C">Cerrada</option>
                             </select>
                             <div class="invalid-feedback" id="incid_statError">Selecciona el estado inicial.</div>
                         </div>

@@ -4,7 +4,6 @@ $paginaActual = 'monitoreo';
 include __DIR__ . '/../layouts/sidebar.php';
 ?>
 
-<<<<<<< HEAD
 <!-- ÁREA PRINCIPAL DERECHA -->
 <div class="flex-grow-1 d-flex flex-column">
 
@@ -34,20 +33,6 @@ include __DIR__ . '/../layouts/sidebar.php';
 
         <!-- TABLA DE MONITOREO (CARGADA DESDE GET /api/dispositivos) -->
         <div class="table-responsive rounded-4 shadow-sm bg-white">
-=======
-<div class="flex-grow-1 d-flex flex-column">
-    <?php include __DIR__ . '/../layouts/header.php'; ?>
-
-    <main class="container-fluid p-4 flex-grow-1">
-        <div class="mb-3">
-            <h1 class="h5 fw-bold mb-1">Monitoreo</h1>
-            <p class="text-secondary small mb-0">
-                Revisa el estado de tus dispositivos y accede a acciones rápidas desde una vista clara y organizada.
-            </p>
-        </div>
-
-        <div class="table-responsive rounded-4 shadow-sm">
->>>>>>> f00ae3fa27a6071435174a089cf88c1b442ad988
             <table class="table table-bordered table-hover align-middle mb-0">
                 <thead class="table-dark">
                     <tr class="text-center">
@@ -55,7 +40,6 @@ include __DIR__ . '/../layouts/sidebar.php';
                         <th scope="col" class="py-2">IP</th>
                         <th scope="col" class="py-2">Área</th>
                         <th scope="col" class="py-2">Nombre del equipo</th>
-<<<<<<< HEAD
                         <th scope="col" class="py-2">Latencia (ms)</th>
                         <th scope="col" class="py-2">Acciones</th>
                     </tr>
@@ -67,30 +51,12 @@ include __DIR__ . '/../layouts/sidebar.php';
                             Cargando dispositivos...
                         </td>
                     </tr>
-=======
-                        <th scope="col" class="py-2">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php for ($fila = 0; $fila < 7; $fila++): ?>
-                        <tr>
-                            <td class="small text-secondary py-3">
-                                <span class="text-primary-emphasis me-1">•</span>Sin datos
-                            </td>
-                            <td class="text-secondary py-3">—</td>
-                            <td class="text-secondary py-3">—</td>
-                            <td class="text-secondary py-3">—</td>
-                            <td class="text-secondary py-3">—</td>
-                        </tr>
-                    <?php endfor; ?>
->>>>>>> f00ae3fa27a6071435174a089cf88c1b442ad988
                 </tbody>
             </table>
         </div>
     </main>
 </div>
 </div>
-<<<<<<< HEAD
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= $assetRoot ?>/js/main.js"></script>
@@ -99,7 +65,3 @@ include __DIR__ . '/../layouts/sidebar.php';
 </body>
 
 </html>
-=======
-</body>
-</html>
->>>>>>> f00ae3fa27a6071435174a089cf88c1b442ad988

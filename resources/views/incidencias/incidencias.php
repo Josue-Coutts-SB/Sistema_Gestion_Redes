@@ -34,9 +34,9 @@ $urlEditarIncidencia = htmlspecialchars($basePath . '/incidencias/editar', ENT_Q
                 <label class="visually-hidden" for="filtro-estado">Filtrar por estado</label>
                 <select id="filtro-estado" class="form-select">
                     <option selected>Todos los estados</option>
-                    <option>Pendiente</option>
-                    <option>En atención</option>
-                    <option>Solucionada</option>
+                    <option>En proceso</option>
+                    <option>Terminada</option>
+                    <option>Cerrada</option>
                 </select>
             </div>
             <div class="col-6 col-md-3 col-lg-4">

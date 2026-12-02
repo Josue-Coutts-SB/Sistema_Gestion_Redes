@@ -43,12 +43,12 @@ if (($incidenciaActual === null && $idSolicitado !== '' && $mensajeErrorCarga ==
 $normalizarCategoria = static function (?string $codigo): string {
     $clave = strtoupper(trim((string)$codigo));
     return match ($clave) {
-        '01', 'CO', 'CN' => 'CN',
-        '02', 'RD', 'RE' => 'RD',
-        '03', 'HW' => 'HW',
-        '04', 'CF' => 'CF',
-        '05', 'SG', 'SE' => 'SG',
-        '06', 'OT' => 'OT',
+        '01', 'CO', 'CN' => '01',
+        '02', 'RD', 'RE' => '02',
+        '03', 'HW' => '03',
+        '04', 'CF' => '04',
+        '05', 'SG', 'SE' => '05',
+        '06', 'OT' => '06',
         default => $clave,
     };
 };
@@ -67,19 +67,18 @@ $normalizarPrioridad = static function (?string $codigo): string {
 $normalizarEstado = static function (?string $codigo): string {
     $clave = strtoupper(trim((string)$codigo));
     return match ($clave) {
-        '1', 'P' => '1',
-        '2' => '2',
-        '3', 'T', 'S', 'R' => '3',
-        '0', 'C' => '0',
-        default => $clave !== '' ? $clave : '1',
+        'P', '1', '2' => 'P',
+        'T', '3', 'S', 'R' => 'T',
+        'C', '0' => 'C',
+        default => $clave !== '' ? $clave : 'P',
     };
 };
 
 $infoBadgeEstado = static function (string $codigo): array {
     return match ($codigo) {
-        '1' => ['Pendiente', 'text-bg-warning'],
-        '2' => ['En atención', 'text-bg-primary'],
-        '3' => ['Solucionada', 'text-bg-success'],
+        'P' => ['En proceso', 'text-bg-warning'],
+        'T' => ['Terminada', 'text-bg-success'],
+        'C' => ['Cerrada', 'text-bg-secondary'],
         default => ['Sin estado', 'text-bg-secondary'],
     };
 };
@@ -92,7 +91,7 @@ $valorTitulo = (string)($incidenciaActual['incid_titulo'] ?? '');
 $valorDesc = (string)($incidenciaActual['incid_desc'] ?? '');
 $valorTipo = $normalizarCategoria($incidenciaActual['incid_tipo'] ?? '');
 $valorPrioridad = $normalizarPrioridad($incidenciaActual['incid_prioridad'] ?? 'MD');
-$valorEstado = $normalizarEstado($incidenciaActual['incid_stat'] ?? '1');
+$valorEstado = $normalizarEstado($incidenciaActual['incid_stat'] ?? 'P');
 $valorOrigen = (string)($incidenciaActual['incid_origen'] ?? 'M');
 [$textoBadge, $claseBadge] = $infoBadgeEstado($valorEstado);
 ?>
@@ -214,12 +213,12 @@ $valorOrigen = (string)($incidenciaActual['incid_origen'] ?? 'M');
                             <label for="incid_tipo" class="form-label fw-semibold">Tipo o categoría *</label>
                             <select id="incid_tipo" name="incid_tipo" class="form-select" required aria-describedby="incid_tipoError">
                                 <option value="" <?= $valorTipo === '' ? 'selected' : '' ?> disabled>Selecciona una categoría</option>
-                                <option value="CN" <?= $valorTipo === 'CN' ? 'selected' : '' ?>>Conectividad</option>
-                                <option value="HW" <?= $valorTipo === 'HW' ? 'selected' : '' ?>>Hardware</option>
-                                <option value="RD" <?= $valorTipo === 'RD' ? 'selected' : '' ?>>Rendimiento</option>
-                                <option value="CF" <?= $valorTipo === 'CF' ? 'selected' : '' ?>>Configuración</option>
-                                <option value="SG" <?= $valorTipo === 'SG' ? 'selected' : '' ?>>Seguridad</option>
-                                <option value="OT" <?= $valorTipo === 'OT' ? 'selected' : '' ?>>Otro</option>
+                                <option value="01" <?= $valorTipo === '01' ? 'selected' : '' ?>>Conectividad</option>
+                                <option value="02" <?= $valorTipo === '02' ? 'selected' : '' ?>>Rendimiento</option>
+                                <option value="03" <?= $valorTipo === '03' ? 'selected' : '' ?>>Hardware</option>
+                                <option value="04" <?= $valorTipo === '04' ? 'selected' : '' ?>>Configuración</option>
+                                <option value="05" <?= $valorTipo === '05' ? 'selected' : '' ?>>Seguridad</option>
+                                <option value="06" <?= $valorTipo === '06' ? 'selected' : '' ?>>Otro</option>
                             </select>
                             <div class="invalid-feedback" id="incid_tipoError">Selecciona un tipo o categoría.</div>
                         </div>
@@ -238,9 +237,9 @@ $valorOrigen = (string)($incidenciaActual['incid_origen'] ?? 'M');
                             <label for="incid_stat" class="form-label fw-semibold">Estado *</label>
                             <select id="incid_stat" name="incid_stat" class="form-select" required aria-describedby="incid_statError">
                                 <option value="" <?= $valorEstado === '' ? 'selected' : '' ?> disabled>Selecciona un estado</option>
-                                <option value="1" <?= $valorEstado === '1' ? 'selected' : '' ?>>Pendiente</option>
-                                <option value="2" <?= $valorEstado === '2' ? 'selected' : '' ?>>En atención</option>
-                                <option value="3" <?= $valorEstado === '3' ? 'selected' : '' ?>>Solucionada</option>
+                                <option value="P" <?= $valorEstado === 'P' ? 'selected' : '' ?>>En proceso</option>
+                                <option value="T" <?= $valorEstado === 'T' ? 'selected' : '' ?>>Terminada</option>
+                                <option value="C" <?= $valorEstado === 'C' ? 'selected' : '' ?>>Cerrada</option>
                             </select>
                             <div class="invalid-feedback" id="incid_statError">Selecciona el estado de la incidencia.</div>
                         </div>

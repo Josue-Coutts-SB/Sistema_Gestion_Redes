@@ -67,9 +67,7 @@ class IncidenciaService
         return $this->incidenciaRepo->findById($id);
     }
 
-    public function actualizarEstado(int $id, string $estado): array
     public function actualizarEstado(string|int $id, string $estado): array
-
     {
         $id = (string)$id;
         $this->obtenerPorId($id);

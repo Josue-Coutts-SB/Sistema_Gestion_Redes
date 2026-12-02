@@ -37,30 +37,29 @@ document.addEventListener("DOMContentLoaded", () => {
   let actualizado = false;
 
   const ESTADOS_BADGE = {
-    "1": { texto: "Pendiente", clase: "text-bg-warning" },
-    "2": { texto: "En atención", clase: "text-bg-primary" },
-    "3": { texto: "Solucionada", clase: "text-bg-success" },
-    "0": { texto: "Cerrada", clase: "text-bg-secondary" },
+    P: { texto: "En proceso", clase: "text-bg-warning" },
+    T: { texto: "Terminada", clase: "text-bg-success" },
+    C: { texto: "Cerrada", clase: "text-bg-secondary" },
   };
 
   function normalizarCategoria(codigo) {
     const clave = String(codigo ?? "").trim().toUpperCase();
     const mapa = {
-      "01": "CN",
-      CO: "CN",
-      CN: "CN",
-      "02": "RD",
-      RE: "RD",
-      RD: "RD",
-      "03": "HW",
-      HW: "HW",
-      "04": "CF",
-      CF: "CF",
-      "05": "SG",
-      SE: "SG",
-      SG: "SG",
-      "06": "OT",
-      OT: "OT",
+      "01": "01",
+      CO: "01",
+      CN: "01",
+      "02": "02",
+      RE: "02",
+      RD: "02",
+      "03": "03",
+      HW: "03",
+      "04": "04",
+      CF: "04",
+      "05": "05",
+      SE: "05",
+      SG: "05",
+      "06": "06",
+      OT: "06",
     };
     return mapa[clave] || clave;
   }
@@ -86,17 +85,17 @@ document.addEventListener("DOMContentLoaded", () => {
   function normalizarEstado(codigo) {
     const clave = String(codigo ?? "").trim().toUpperCase();
     const mapa = {
-      "1": "1",
-      P: "1",
-      "2": "2",
-      "3": "3",
-      T: "3",
-      S: "3",
-      R: "3",
-      "0": "0",
-      C: "0",
+      P: "P",
+      "1": "P",
+      "2": "P",
+      T: "T",
+      "3": "T",
+      S: "T",
+      R: "T",
+      C: "C",
+      "0": "C",
     };
-    return mapa[clave] || "1";
+    return mapa[clave] || "P";
   }
 
   function actualizarBadgeEstado(codigo) {
