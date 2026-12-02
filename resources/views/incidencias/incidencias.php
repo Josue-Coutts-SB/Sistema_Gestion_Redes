@@ -20,11 +20,6 @@ $urlEditarIncidencia = htmlspecialchars($basePath . '/incidencias/editar', ENT_Q
             </a>
         </div>
 
-        <div class="alert alert-light border small text-secondary mb-3" role="note">
-            <i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>
-            Registros de ejemplo para mostrar la interfaz. Esta vista no consulta ni almacena datos.
-        </div>
-
         <div class="row g-2 mb-3">
             <div class="col-12 col-md-6 col-lg-5">
                 <label class="visually-hidden" for="buscar-incidencia">Buscar incidencia</label>
@@ -39,9 +34,9 @@ $urlEditarIncidencia = htmlspecialchars($basePath . '/incidencias/editar', ENT_Q
                 <label class="visually-hidden" for="filtro-estado">Filtrar por estado</label>
                 <select id="filtro-estado" class="form-select">
                     <option selected>Todos los estados</option>
-                    <option>Pendiente</option>
-                    <option>En atención</option>
-                    <option>Solucionada</option>
+                    <option>En proceso</option>
+                    <option>Terminada</option>
+                    <option>Cerrada</option>
                 </select>
             </div>
             <div class="col-6 col-md-3 col-lg-4">
@@ -49,10 +44,11 @@ $urlEditarIncidencia = htmlspecialchars($basePath . '/incidencias/editar', ENT_Q
                 <select id="filtro-categoria" class="form-select">
                     <option selected>Todas las categorías</option>
                     <option>Conectividad</option>
-                    <option>Hardware</option>
                     <option>Rendimiento</option>
+                    <option>Hardware</option>
+                    <option>Configuración</option>
                     <option>Seguridad</option>
-                    <option>Otra</option>
+                    <option>Otro</option>
                 </select>
             </div>
         </div>
@@ -69,50 +65,11 @@ $urlEditarIncidencia = htmlspecialchars($basePath . '/incidencias/editar', ENT_Q
                         <th scope="col" class="py-3">Acciones</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="tablaIncidencias" data-asset-root="<?= $assetRoot ?>" data-edit-url="<?= $urlEditarIncidencia ?>">
                     <tr>
-                        <td>
-                            <span class="d-block fw-semibold">Router principal</span>
-                            <small class="text-secondary">192.168.1.1</small>
-                        </td>
-                        <td class="text-nowrap">28 nov 2026</td>
-                        <td>Intermitencia en la conexión a Internet.</td>
-                        <td>Conectividad</td>
-                        <td class="text-center"><span class="badge text-bg-warning">Pendiente</span></td>
-                        <td class="text-center">
-                            <a href="<?= $urlEditarIncidencia ?>" class="btn btn-sm btn-outline-primary" aria-label="Actualizar incidencia de Router principal" title="Actualizar">
-                                <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <span class="d-block fw-semibold">Switch planta baja</span>
-                            <small class="text-secondary">192.168.1.12</small>
-                        </td>
-                        <td class="text-nowrap">27 nov 2026</td>
-                        <td>Pérdida de conexión en algunos puertos de acceso.</td>
-                        <td>Hardware</td>
-                        <td class="text-center"><span class="badge text-bg-info">En atención</span></td>
-                        <td class="text-center">
-                            <a href="<?= $urlEditarIncidencia ?>" class="btn btn-sm btn-outline-primary" aria-label="Actualizar incidencia de Switch planta baja" title="Actualizar">
-                                <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <span class="d-block fw-semibold">AP recepción</span>
-                            <small class="text-secondary">192.168.1.25</small>
-                        </td>
-                        <td class="text-nowrap">26 nov 2026</td>
-                        <td>Señal inalámbrica inestable en el área de recepción.</td>
-                        <td>Rendimiento</td>
-                        <td class="text-center"><span class="badge text-bg-success">Solucionada</span></td>
-                        <td class="text-center">
-                            <a href="<?= $urlEditarIncidencia ?>" class="btn btn-sm btn-outline-primary" aria-label="Actualizar incidencia de AP recepción" title="Actualizar">
-                                <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                            </a>
+                        <td colspan="6" class="text-center text-secondary py-4">
+                            <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                            Cargando incidencias...
                         </td>
                     </tr>
                 </tbody>
@@ -121,5 +78,10 @@ $urlEditarIncidencia = htmlspecialchars($basePath . '/incidencias/editar', ENT_Q
     </main>
 </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= $assetRoot ?>/js/main.js"></script>
+<script src="<?= $assetRoot ?>/js/animacion.js"></script>
+<script src="<?= $assetRoot ?>/js/incidencias.js"></script>
 </body>
 </html>
