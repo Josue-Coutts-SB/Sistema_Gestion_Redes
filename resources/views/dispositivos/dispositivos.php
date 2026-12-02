@@ -4,6 +4,7 @@ $paginaActual = 'dispositivos';
 include __DIR__ . '/../layouts/sidebar.php';
 $urlNuevoDispositivo = htmlspecialchars($basePath . '/dispositivos/nuevo', ENT_QUOTES, 'UTF-8');
 $urlEditarDispositivo = htmlspecialchars($basePath . '/dispositivos/editar', ENT_QUOTES, 'UTF-8');
+$urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOTES, 'UTF-8');
 ?>
 
 <!-- ÁREA PRINCIPAL DERECHA -->

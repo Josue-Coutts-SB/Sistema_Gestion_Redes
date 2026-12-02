@@ -2,8 +2,10 @@
 
 namespace App\Repositories;
 
+use App\Exceptions\ValidationException;
 use Config\Database;
 use PDO;
+use RuntimeException;
 
 class DispositivoRepository
 {
