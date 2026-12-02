@@ -44,9 +44,9 @@ return function (App $app) {
         // ==========================================
         $group->group('/monitoreo', function (RouteCollectorProxy $monGroup) {
             $monGroup->post('/ping-all', [MonitoreoApiController::class, 'pingAll']);             // HU3: Ping a toda la red
-            $monGroup->post('/ping/{id:[0-9]+}', [MonitoreoApiController::class, 'ping']);         // HU3: Ping a un equipo
+            $monGroup->post('/ping/{id:[A-Za-z0-9_-]+}', [MonitoreoApiController::class, 'ping']); // HU3: Ping a un equipo (dis_id CHAR(5))
             $monGroup->get('/historial', [MonitoreoApiController::class, 'historial']);            // Historial general reciente
-            $monGroup->get('/dispositivo/{id:[0-9]+}', [MonitoreoApiController::class, 'historialDispositivo']); // Historial por equipo
+            $monGroup->get('/dispositivo/{id:[A-Za-z0-9_-]+}', [MonitoreoApiController::class, 'historialDispositivo']); // Historial por equipo (dis_id CHAR(5))
         });
 
         // ==========================================================

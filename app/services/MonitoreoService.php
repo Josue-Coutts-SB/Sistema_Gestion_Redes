@@ -20,55 +20,81 @@ class MonitoreoService
     }
 
     /**
-     * HU3: Monitoreo en tiempo real de un dispositivo individual
+     * HU3: Monitoreo en tiempo real de un dispositivo individual.
+     * Valida el ID y la IP (sin espacios en blanco) antes de comprobar la conexión.
      */
-    public function pingDispositivo(int $id): array
+    public function pingDispositivo(string|int $id): array
     {
-        $dispositivo = $this->dispositivoRepo->findById($id);
-        if (!$dispositivo) {
-            throw new InvalidArgumentException("Dispositivo con ID {$id} no encontrado para monitoreo.");
+        $disId = trim((string)$id);
+        if ($disId === '') {
+            throw new InvalidArgumentException('El ID del dispositivo es obligatorio para monitorear.');
         }
 
-        $resultado = $this->verificarConectividad($dispositivo['ip']);
+        $dispositivo = $this->dispositivoRepo->findById($disId);
+        if (!$dispositivo) {
+            throw new InvalidArgumentException("Dispositivo con ID {$disId} no encontrado para monitoreo.");
+        }
 
-        // Actualizar el estado en la base de datos
-        $this->dispositivoRepo->updateEstado($id, $resultado['estado']);
+        $ip = trim((string)($dispositivo['dis_ip'] ?? ''));
+        if ($ip === '') {
+            throw new InvalidArgumentException("El dispositivo {$disId} no tiene una dirección IP registrada para monitorear.");
+        }
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            throw new InvalidArgumentException("La dirección IP '{$ip}' del dispositivo {$disId} no es válida para monitorear.");
+        }
 
-        // Registrar en el historial de monitoreo
+        $resultado = $this->verificarConectividad($ip);
+        $codigo = $this->codigoCalidad($resultado['estado'], $resultado['latencia_ms']);
+
+        // Actualizar el estado de conexión del dispositivo (dis_stat)
+        $this->dispositivoRepo->updateEstado($disId, $resultado['estado']);
+
+        // Registrar el monitoreo (código de conexión + latencia + fecha)
         $this->monitoreoRepo->registrar(
-            $id,
-            $resultado['estado'],
-            $resultado['latencia_ms'],
-            $resultado['detalles']
+            $disId,
+            $codigo,
+            $resultado['latencia_ms']
         );
 
         return [
-            'dispositivo_id' => $id,
-            'nombre'         => $dispositivo['nombre'],
-            'ip'             => $dispositivo['ip'],
-            'estado'         => $resultado['estado'],
-            'latencia_ms'    => $resultado['latencia_ms'],
-            'detalles'       => $resultado['detalles'],
-            'fecha'          => date('Y-m-d H:i:s')
+            'dis_id'      => $disId,
+            'dis_nombre'  => $dispositivo['dis_nombre'] ?? null,
+            'dis_ip'      => $ip,
+            'dis_stat'    => $this->codigoEstado($resultado['estado']),
+            'estado'      => $resultado['estado'],
+            'codigo'      => $codigo,
+            'latencia_ms' => $resultado['latencia_ms'],
+            'detalles'    => $resultado['detalles'],
+            'fecha'       => date('Y-m-d H:i:s'),
         ];
     }
 
     /**
-     * HU3: Monitoreo en tiempo real de toda la red
+     * HU3: Monitoreo en tiempo real de toda la red.
      */
     public function monitorearTodos(): array
     {
         $dispositivos = $this->dispositivoRepo->findAll();
         $resultados = [];
+        $errores = [];
 
         foreach ($dispositivos as $disp) {
-            $resultados[] = $this->pingDispositivo((int)$disp['id']);
+            $disId = trim((string)($disp['dis_id'] ?? ''));
+            try {
+                $resultados[] = $this->pingDispositivo($disId);
+            } catch (InvalidArgumentException $e) {
+                $errores[] = [
+                    'dis_id'  => $disId,
+                    'mensaje' => $e->getMessage(),
+                ];
+            }
         }
 
         return [
             'total_verificados' => count($resultados),
             'dispositivos'      => $resultados,
-            'metricas'          => $this->dispositivoRepo->getMetricas()
+            'errores'           => $errores,
+            'metricas'          => $this->dispositivoRepo->getMetricas(),
         ];
     }
 
@@ -77,13 +103,47 @@ class MonitoreoService
         return $this->monitoreoRepo->findUltimos($limit);
     }
 
-    public function obtenerHistorialDispositivo(int $dispositivoId, int $limit = 10): array
+    public function obtenerHistorialDispositivo(string|int $dispositivoId, int $limit = 10): array
     {
         return $this->monitoreoRepo->findPorDispositivo($dispositivoId, $limit);
     }
 
     /**
-     * Ejecuta una comprobación de red hacia la IP (Socket ping o ICMP adaptativo para Windows/Linux)
+     * Clasifica la conexión según los umbrales de latencia (códigos 01 a 05).
+     *   01 Excelente | 02 Buena | 03 Aceptable | 04 Lenta | 05 Sin conexión
+     */
+    private function codigoCalidad(string $estado, ?float $latenciaMs): string
+    {
+        if ($estado === 'fuera_de_linea' || $latenciaMs === null) {
+            return '05';
+        }
+        if ($latenciaMs < 50) {
+            return '01';
+        }
+        if ($latenciaMs < 150) {
+            return '02';
+        }
+        if ($latenciaMs <= 300) {
+            return '03';
+        }
+
+        return '04';
+    }
+
+    /**
+     * Traduce la clave de conexión al código almacenado en `dispositivos.dis_stat` (char 1).
+     */
+    private function codigoEstado(string $estado): string
+    {
+        return match (strtolower(trim($estado))) {
+            'en_linea'    => '1',
+            'advertencia' => '2',
+            default       => '0',
+        };
+    }
+
+    /**
+     * Ejecuta una comprobación de red hacia la IP (Socket o ICMP adaptativo para Windows/Linux).
      */
     private function verificarConectividad(string $ip): array
     {
@@ -111,7 +171,7 @@ class MonitoreoService
         // Intento 2: Si los puertos están cerrados o filtrados, ejecutar comando ping ICMP del sistema
         if (!$socketAbierto) {
             $isWindows = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN');
-            $cmd = $isWindows 
+            $cmd = $isWindows
                 ? "ping -n 1 -w 800 " . escapeshellarg($ip)
                 : "ping -c 1 -W 1 " . escapeshellarg($ip);
 
@@ -134,7 +194,7 @@ class MonitoreoService
         return [
             'estado'      => $estado,
             'latencia_ms' => $latenciaMs,
-            'detalles'    => $detalles
+            'detalles'    => $detalles,
         ];
     }
 }
