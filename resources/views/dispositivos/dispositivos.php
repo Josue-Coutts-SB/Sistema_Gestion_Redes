@@ -42,6 +42,40 @@ $urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOT
         </div>
         </div>
 
+        <div class="modal fade" id="confirmarEliminacionDispositivo" tabindex="-1" aria-labelledby="confirmarEliminacionTitulo" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="confirmarEliminacionTitulo">¿Eliminar dispositivo?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Vas a eliminar <strong id="nombreDispositivoEliminar"></strong>. Esta acción no se puede deshacer.</p>
+                        <div id="errorEliminarDispositivo" class="alert alert-danger d-none mb-0" role="alert"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger" id="btnConfirmarEliminarDispositivo">Eliminar dispositivo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="resultadoEliminacionDispositivo" tabindex="-1" aria-labelledby="resultadoEliminacionTitulo" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="resultadoEliminacionTitulo">Dispositivo eliminado</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body" id="resultadoEliminacionMensaje" role="status" aria-live="polite"></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script src="<?= $assetRoot ?>/js/main.js"></script>
         <script src="<?= $assetRoot ?>/js/animacion.js"></script>

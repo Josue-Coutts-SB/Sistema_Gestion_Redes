@@ -2,7 +2,6 @@
 
 namespace App\Repositories;
 
-use App\Exceptions\ValidationException;
 use Config\Database;
 use PDO;
 use RuntimeException;
@@ -27,48 +26,49 @@ class DispositivoRepository
 
     public function findById(string|int $id): ?array
     {
-        $sql = 'SELECT ' . self::COLUMNS . ' FROM dispositivos WHERE dis_id = :id LIMIT 1';
+        $sql = 'SELECT ' . self::COLUMNS . ' FROM dispositivos WHERE dis_id = :dis_id LIMIT 1';
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['id' => (string)$id]);
+        $stmt->execute(['dis_id' => trim((string)$id)]);
         $result = $stmt->fetch();
         return $result ?: null;
     }
 
     public function findByIp(string $ip): ?array
     {
-        $sql = 'SELECT ' . self::COLUMNS . ' FROM dispositivos WHERE dis_ip = :ip LIMIT 1';
+        $sql = 'SELECT ' . self::COLUMNS . ' FROM dispositivos WHERE dis_ip = :dis_ip LIMIT 1';
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['ip' => $ip]);
+        $stmt->execute(['dis_ip' => $ip]);
         $result = $stmt->fetch();
         return $result ?: null;
     }
 
     public function create(array $data): string
     {
-        $id = isset($data['dis_id']) && trim((string)$data['dis_id']) !== ''
-            ? substr(trim((string)$data['dis_id']), 0, 5)
-            : $this->generateNextId();
+        $id = trim((string)($data['dis_id'] ?? ''));
+        if ($id === '') {
+            $id = $this->generateNextId();
+        }
 
         $sql = "INSERT INTO dispositivos (
-                    dis_id, dis_nombre, dis_tipo, dis_ip, dis_mac,
-                    dis_sisop, dis_obs, dis_stat, dis_img, dis_ubi, dis_feing
+                    dis_id, dis_nombre, dis_tipo, dis_ip, dis_mac, dis_sisop,
+                    dis_obs, dis_stat, dis_img, dis_ubi, dis_feing, dis_femod
                 ) VALUES (
-                    :dis_id, :dis_nombre, :dis_tipo, :dis_ip, :dis_mac,
-                    :dis_sisop, :dis_obs, :dis_stat, :dis_img, :dis_ubi, :dis_feing
+                    :dis_id, :dis_nombre, :dis_tipo, :dis_ip, :dis_mac, :dis_sisop,
+                    :dis_obs, :dis_stat, :dis_img, :dis_ubi, :dis_feing, NULL
                 )";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
-            'dis_id'     => $id,
-            'dis_nombre' => $data['dis_nombre'] ?? $data['nombre'] ?? null,
-            'dis_tipo'   => $this->normalizeChar($data['dis_tipo'] ?? $data['tipo'] ?? null, 2),
-            'dis_ip'     => $data['dis_ip'] ?? $data['ip'] ?? null,
-            'dis_mac'    => $data['dis_mac'] ?? $data['mac'] ?? null,
-            'dis_sisop'  => $data['dis_sisop'] ?? $data['sistema_operativo'] ?? null,
-            'dis_obs'    => $data['dis_obs'] ?? $data['observaciones'] ?? $data['descripcion'] ?? $data['obs'] ?? null,
-            'dis_stat'   => $this->normalizeChar($data['dis_stat'] ?? $data['estado'] ?? '1', 1),
-            'dis_img'    => (string)($data['dis_img'] ?? $data['imagen'] ?? ''),
-            'dis_ubi'    => (string)($data['dis_ubi'] ?? $data['ubicacion'] ?? ''),
-            'dis_feing'  => $data['dis_feing'] ?? date('Y-m-d H:i:s'),
+            'dis_id' => $id,
+            'dis_nombre' => $data['dis_nombre'],
+            'dis_tipo' => $data['dis_tipo'],
+            'dis_ip' => $data['dis_ip'],
+            'dis_mac' => $data['dis_mac'],
+            'dis_sisop' => $data['dis_sisop'],
+            'dis_obs' => $data['dis_obs'],
+            'dis_stat' => $data['dis_stat'] ?: '2',
+            'dis_img' => $data['dis_img'],
+            'dis_ubi' => $data['dis_ubi'],
+            'dis_feing' => date('Y-m-d H:i:s'),
         ]);
 
         return $id;
@@ -76,53 +76,66 @@ class DispositivoRepository
 
     public function update(string|int $id, array $data): bool
     {
-        $sql = "UPDATE dispositivos 
+        $sql = "UPDATE dispositivos
                 SET dis_nombre = :dis_nombre,
-                    dis_tipo   = :dis_tipo,
-                    dis_ip     = :dis_ip,
-                    dis_mac    = :dis_mac,
-                    dis_sisop  = :dis_sisop,
-                    dis_obs    = :dis_obs,
-                    dis_stat   = :dis_stat,
-                    dis_img    = :dis_img,
-                    dis_ubi    = :dis_ubi,
-                    dis_femod  = :dis_femod
+                    dis_ip = :dis_ip,
+                    dis_mac = :dis_mac,
+                    dis_sisop = :dis_sisop,
+                    dis_obs = :dis_obs,
+                    dis_stat = :dis_stat,
+                    dis_img = :dis_img,
+                    dis_ubi = :dis_ubi,
+                    dis_femod = :dis_femod
                 WHERE dis_id = :dis_id";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
-            'dis_id'     => (string)$id,
-            'dis_nombre' => $data['dis_nombre'] ?? $data['nombre'] ?? null,
-            'dis_tipo'   => $this->normalizeChar($data['dis_tipo'] ?? $data['tipo'] ?? null, 2),
-            'dis_ip'     => $data['dis_ip'] ?? $data['ip'] ?? null,
-            'dis_mac'    => $data['dis_mac'] ?? $data['mac'] ?? null,
-            'dis_sisop'  => $data['dis_sisop'] ?? $data['sistema_operativo'] ?? null,
-            'dis_obs'    => $data['dis_obs'] ?? $data['observaciones'] ?? $data['descripcion'] ?? $data['obs'] ?? null,
-            'dis_stat'   => $this->normalizeChar($data['dis_stat'] ?? $data['estado'] ?? null, 1),
-            'dis_img'    => (string)($data['dis_img'] ?? $data['imagen'] ?? ''),
-            'dis_ubi'    => (string)($data['dis_ubi'] ?? $data['ubicacion'] ?? ''),
-            'dis_femod'  => date('Y-m-d H:i:s'),
+            'dis_id' => trim((string)$id),
+            'dis_nombre' => $data['dis_nombre'],
+            'dis_ip' => $data['dis_ip'],
+            'dis_mac' => $data['dis_mac'],
+            'dis_sisop' => $data['dis_sisop'],
+            'dis_obs' => $data['dis_obs'],
+            'dis_stat' => $data['dis_stat'],
+            'dis_img' => $data['dis_img'],
+            'dis_ubi' => $data['dis_ubi'],
+            'dis_femod' => date('Y-m-d H:i:s'),
         ]);
     }
 
     public function updateEstado(string|int $id, string $estado, ?string $ultimoMonitoreo = null): bool
     {
-        $fechaMod = $ultimoMonitoreo ?? date('Y-m-d H:i:s');
-        $sql = "UPDATE dispositivos 
-                SET dis_stat = :dis_stat, dis_femod = :dis_femod 
+        $estados = [
+            'conectado' => '1',
+            'en_linea' => '1',
+            'online' => '1',
+            'desconectado' => '0',
+            'fuera_de_linea' => '0',
+            'offline' => '0',
+            'advertencia' => '2',
+            'desconocido' => '2',
+        ];
+        $estado = strtolower(trim($estado));
+        $estado = in_array($estado, ['0', '1', '2'], true)
+            ? $estado
+            : ($estados[$estado] ?? '2');
+
+        $sql = "UPDATE dispositivos
+                SET dis_stat = :dis_stat, dis_femod = :dis_femod
                 WHERE dis_id = :dis_id";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
-            'dis_id'    => (string)$id,
-            'dis_stat'  => $this->normalizeChar($estado, 1),
-            'dis_femod' => $fechaMod,
+            'dis_id' => trim((string)$id),
+            'dis_stat' => $estado,
+            'dis_femod' => $ultimoMonitoreo ?? date('Y-m-d H:i:s'),
         ]);
     }
 
     public function delete(string|int $id): bool
     {
-        $sql = "DELETE FROM dispositivos WHERE dis_id = :id";
+        $sql = "DELETE FROM dispositivos WHERE dis_id = :dis_id";
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute(['id' => (string)$id]);
+        $stmt->execute(['dis_id' => trim((string)$id)]);
+        return $stmt->rowCount() > 0;
     }
 
     public function getMetricas(): array
@@ -145,17 +158,14 @@ class DispositivoRepository
 
     private function generateNextId(): string
     {
-        $stmt = $this->db->query("SELECT MAX(CAST(dis_id AS UNSIGNED)) FROM dispositivos");
-        $max = (int)$stmt->fetchColumn();
-        return str_pad((string)($max + 1), 5, '0', STR_PAD_LEFT);
-    }
-
-    private function normalizeChar(mixed $value, int $length): ?string
-    {
-        if ($value === null) {
-            return null;
+        $stmt = $this->db->query(
+            'SELECT MAX(CAST(dis_id AS UNSIGNED)) FROM dispositivos'
+        );
+        $next = (int)$stmt->fetchColumn() + 1;
+        if ($next > 99999) {
+            throw new RuntimeException('No quedan IDs numéricos de cinco caracteres disponibles.');
         }
-        $trimmed = trim((string)$value);
-        return $trimmed === '' ? null : substr($trimmed, 0, $length);
+
+        return str_pad((string)$next, 5, '0', STR_PAD_LEFT);
     }
 }

@@ -3,9 +3,13 @@ $tituloPagina = $titulo ?? 'Actualizar Dispositivo - Sistema de Gestión de Rede
 $paginaActual = 'dispositivos';
 $hojaEstilo = 'formulario_dispositivo.css';
 include __DIR__ . '/../layouts/sidebar.php';
+$urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOTES, 'UTF-8');
+$deviceId = htmlspecialchars((string)($deviceId ?? ''), ENT_QUOTES, 'UTF-8');
 ?>
 
-<div class="main-wrapper">
+<div class="main-wrapper" id="paginaActualizarDispositivo" data-device-form data-mode="edit"
+    data-device-id="<?= $deviceId ?>" data-api-url="<?= $urlApiDispositivos ?>"
+    data-list-url="<?= $urlDispositivos ?>">
     <?php include __DIR__ . '/../layouts/header.php'; ?>
 
     <main class="main-content">
@@ -23,27 +27,54 @@ include __DIR__ . '/../layouts/sidebar.php';
                 <small class="required-legend">* Campos obligatorios</small>
             </header>
 
-            <!-- Valores de ejemplo para mostrar el formulario; no se leen ni guardan datos. -->
-            <form id="formActualizarDispositivo" class="device-form-grid">
+            <div class="card-body p-4">
+                <div id="errorActualizarDispositivo" class="alert alert-danger d-none" role="alert"></div>
+                <form id="formActualizarDispositivo" class="device-form-grid" novalidate>
                 <div class="form-col-left">
                     <div class="form-row-2">
                         <div class="input-group">
-                            <label for="nombre">Nombre del dispositivo *</label>
-                            <input type="text" id="nombre" name="nombre" value="Router principal" required>
+                            <label for="dis_id">ID del dispositivo</label>
+                            <input type="text" id="dis_id" name="dis_id" maxlength="5" readonly aria-readonly="true">
+                        </div>
+                        <div class="input-group">
+                            <label for="dis_feing">Fecha de ingreso</label>
+                            <input type="text" id="dis_feing" name="dis_feing" readonly aria-readonly="true">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="input-group">
+                            <label for="dis_nombre">Nombre del dispositivo *</label>
+                            <input type="text" id="dis_nombre" name="dis_nombre" maxlength="100" required>
                         </div>
 
                         <div class="input-group">
-                            <label for="ip">Dirección IP *</label>
-                            <input type="text" id="ip" name="ip" value="192.168.1.1" required>
+                            <label for="dis_ip">Dirección IP *</label>
+                            <input type="text" id="dis_ip" name="dis_ip" maxlength="50" required>
                             <small class="help-text">Ingresa una dirección IPv4 válida.</small>
                         </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="dis_mac">Dirección MAC</label>
+                        <input type="text" id="dis_mac" name="dis_mac" maxlength="20" placeholder="AA:BB:CC:DD:EE:FF">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="dis_sisop">Sistema operativo</label>
+                        <input type="text" id="dis_sisop" name="dis_sisop" maxlength="100">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="dis_obs">Observaciones</label>
+                        <textarea id="dis_obs" name="dis_obs" rows="3" maxlength="250"></textarea>
                     </div>
 
                     <div class="input-group">
                         <label>Tipo de dispositivo *</label>
                         <div class="type-selector-grid">
                             <label class="type-option">
-                                <input type="radio" name="tipo" value="router" checked>
+                                <input type="radio" name="tipoVisual" value="RO" disabled>
                                 <span class="type-box">
                                     <i class="fa-solid fa-wifi icon-blue" aria-hidden="true"></i>
                                     <span>Router</span>
@@ -52,7 +83,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                             </label>
 
                             <label class="type-option">
-                                <input type="radio" name="tipo" value="switch">
+                                <input type="radio" name="tipoVisual" value="SW" disabled>
                                 <span class="type-box">
                                     <i class="fa-solid fa-network-wired icon-purple" aria-hidden="true"></i>
                                     <span>Switch</span>
@@ -61,7 +92,7 @@ include __DIR__ . '/../layouts/sidebar.php';
                             </label>
 
                             <label class="type-option">
-                                <input type="radio" name="tipo" value="ap">
+                                <input type="radio" name="tipoVisual" value="AP" disabled>
                                 <span class="type-box">
                                     <i class="fa-solid fa-tower-broadcast icon-green" aria-hidden="true"></i>
                                     <span>Punto de acceso</span>
@@ -70,69 +101,99 @@ include __DIR__ . '/../layouts/sidebar.php';
                             </label>
 
                             <label class="type-option">
-                                <input type="radio" name="tipo" value="pc">
+                                <input type="radio" name="tipoVisual" value="PC" disabled>
                                 <span class="type-box">
                                     <i class="fa-solid fa-desktop icon-purple" aria-hidden="true"></i>
                                     <span>Computadora</span>
                                     <span class="radio-circle"></span>
                                 </span>
                             </label>
+
+                            <label class="type-option">
+                                <input type="radio" name="tipoVisual" value="LA" disabled>
+                                <span class="type-box">
+                                    <i class="fa-solid fa-laptop icon-purple" aria-hidden="true"></i>
+                                    <span>Laptop</span>
+                                    <span class="radio-circle"></span>
+                                </span>
+                            </label>
                         </div>
-                        <small class="help-text">Selecciona el tipo de equipo que vas a actualizar.</small>
+                        <small id="tipoActualTexto" class="help-text">El tipo no se puede modificar.</small>
                     </div>
 
                     <div class="input-group">
-                        <label for="ubicacion">Ubicación / Área *</label>
-                        <input type="text" id="ubicacion" name="ubicacion" value="Rack Principal - Piso 1" required>
+                        <label for="dis_ubi">Ubicación / Área *</label>
+                        <input type="text" id="dis_ubi" name="dis_ubi" maxlength="100" required>
                     </div>
 
                     <div class="input-group">
-                        <label for="descripcion">Descripción <span class="optional-tag">(opcional)</span></label>
-                        <textarea id="descripcion" name="descripcion" rows="3" maxlength="250">Enrutador central de la red. Gestiona el acceso a internet y distribuye el tráfico.</textarea>
-                        <div class="char-counter">Ejemplo de descripción · máximo 250 caracteres</div>
+                        <label for="dis_img">Ruta o URL de la imagen</label>
+                        <input type="text" id="dis_img" name="dis_img" maxlength="350" placeholder="Ej. assets/dispositivos/router.png">
+                        <small class="help-text">Se guarda la referencia; este formulario no sube el archivo.</small>
                     </div>
                 </div>
 
                 <div class="form-col-right">
-                    <div class="input-group">
-                        <label>Imagen del dispositivo <span class="optional-tag">(opcional)</span></label>
-                        <div class="upload-dropzone" id="dropzoneImagen">
-                            <div class="upload-placeholder" id="placeholderImagen">
-                                <div class="upload-icon-box">
-                                    <i class="fa-regular fa-image" aria-hidden="true"></i>
-                                </div>
-                                <p>Imagen actual de referencia</p>
-                                <button type="button" class="btn-select-img">Seleccionar imagen</button>
-                                <small>JPG o PNG, máximo 5 MB</small>
-                            </div>
-                            <input type="file" id="inputImagen" name="imagen" accept="image/png, image/jpeg" hidden>
-                        </div>
-                    </div>
-
                     <aside class="status-info-box" aria-label="Estado actual del dispositivo">
                         <span class="status-box-label">Estado actual</span>
-                        <div class="status-badge-pending">
+                        <div class="status-badge-pending" id="estadoActual">
                             <span class="dot-orange"></span>
-                            <strong>Sin comprobar</strong>
+                            <strong>Cargando...</strong>
                         </div>
-                        <p>El estado se muestra como referencia. Guardar cambios no ejecutará una verificación de conexión.</p>
+                        <p>Este formulario no cambia el estado de conexión del dispositivo.</p>
                     </aside>
                 </div>
 
                 <footer class="form-card-footer">
                     <span class="footer-note">Revisa la información antes de guardar los cambios.</span>
                     <div class="footer-buttons">
-                        <a href="<?= $urlDispositivos ?>" class="btn-volver">
+                        <a href="<?= $urlDispositivos ?>" class="btn-volver" data-cancel-device-form>
                             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                             <span>Volver</span>
                         </a>
-                        <button type="button" class="btn-guardar-dispositivo">Guardar cambios</button>
+                        <button type="submit" id="btnGuardarCambios" class="btn-guardar-dispositivo" disabled>Guardar cambios</button>
                     </div>
                 </footer>
-            </form>
+                </form>
+            </div>
         </section>
     </main>
 </div>
 </div>
+
+<div class="modal fade" id="modalDescartarCambios" tabindex="-1" aria-labelledby="tituloDescartarCambios" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="tituloDescartarCambios">¿Descartar los cambios?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">Tienes cambios sin guardar. Si sales ahora, se perderán.</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Seguir editando</button>
+                <a href="<?= $urlDispositivos ?>" class="btn btn-danger">Descartar cambios</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalResultadoActualizacion" tabindex="-1" aria-labelledby="tituloResultadoActualizacion" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="tituloResultadoActualizacion">Cambios guardados</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="mensajeResultadoActualizacion" role="status" aria-live="polite"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= $assetRoot ?>/js/main.js"></script>
+<script src="<?= $assetRoot ?>/js/form_actualizar_dispositivo.js"></script>
 </body>
 </html>

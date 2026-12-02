@@ -37,16 +37,16 @@ $urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOT
                             <!-- Fila 1: Nombre e IP -->
                             <div class="form-row-2">
                                 <div class="input-group">
-                                    <label for="nombre">Nombre del dispositivo *</label>
-                                    <input type="text" id="nombre" name="nombre" maxlength="100" placeholder="Ej. Router principal" required aria-describedby="nombreError">
-                                    <div class="invalid-feedback" id="nombreError">Ingresa el nombre del dispositivo.</div>
+                                    <label for="dis_nombre">Nombre del dispositivo *</label>
+                                    <input type="text" id="dis_nombre" name="dis_nombre" maxlength="100" placeholder="Ej. Router principal" required aria-describedby="dis_nombreError">
+                                    <div class="invalid-feedback" id="dis_nombreError">Ingresa el nombre del dispositivo.</div>
                                 </div>
 
                                 <div class="input-group">
-                                    <label for="ip">Dirección IP *</label>
-                                    <input type="text" id="ip" name="ip" maxlength="15" inputmode="decimal" placeholder="Ej. 192.168.1.1" required aria-describedby="ipError">
+                                    <label for="dis_ip">Dirección IP *</label>
+                                    <input type="text" id="dis_ip" name="dis_ip" maxlength="50" inputmode="decimal" placeholder="Ej. 192.168.1.1" required aria-describedby="dis_ipError">
                                     <small class="help-text">Mantén una dirección IPv4 válida.</small>
-                                    <div class="invalid-feedback" id="ipError">Ingresa una dirección IPv4 válida.</div>
+                                    <div class="invalid-feedback" id="dis_ipError">Ingresa una dirección IPv4 válida.</div>
                                 </div>
                             </div>
 
@@ -56,7 +56,7 @@ $urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOT
                                 <div class="type-selector-grid">
 
                                     <label class="type-option">
-                                        <input type="radio" id="tipoRO" name="tipo" value="RO" required>
+                                        <input type="radio" id="tipoRO" name="dis_tipo" value="RO" required>
                                         <div class="type-box">
                                             <i class="fa-solid fa-wifi icon-blue"></i>
                                             <span>Router</span>
@@ -65,7 +65,7 @@ $urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOT
                                     </label>
 
                                     <label class="type-option">
-                                        <input type="radio" id="tipoSW" name="tipo" value="SW">
+                                        <input type="radio" id="tipoSW" name="dis_tipo" value="SW">
                                         <div class="type-box">
                                             <i class="fa-solid fa-network-wired icon-purple"></i>
                                             <span>Switch</span>
@@ -74,7 +74,7 @@ $urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOT
                                     </label>
 
                                     <label class="type-option">
-                                        <input type="radio" id="tipoAP" name="tipo" value="AP">
+                                        <input type="radio" id="tipoAP" name="dis_tipo" value="AP">
                                         <div class="type-box">
                                             <i class="fa-solid fa-tower-broadcast icon-green"></i>
                                             <span>Punto de acceso</span>
@@ -83,7 +83,7 @@ $urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOT
                                     </label>
 
                                     <label class="type-option">
-                                        <input type="radio" id="tipoPC" name="tipo" value="PC">
+                                        <input type="radio" id="tipoPC" name="dis_tipo" value="PC">
                                         <div class="type-box">
                                             <i class="fa-solid fa-desktop icon-purple"></i>
                                             <span>Computadora</span>
@@ -92,7 +92,7 @@ $urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOT
                                     </label>
 
                                     <label class="type-option">
-                                        <input type="radio" id="tipoLA" name="tipo" value="LA">
+                                        <input type="radio" id="tipoLA" name="dis_tipo" value="LA">
                                         <div class="type-box">
                                             <i class="fa-solid fa-laptop icon-purple"></i>
                                             <span>Laptop</span>
@@ -101,24 +101,25 @@ $urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOT
                                     </label>
 
                                 </div>
-                                <div class="invalid-feedback" id="tipoError">Selecciona un tipo de dispositivo.</div>
+                                <div class="invalid-feedback" id="dis_tipoError">Selecciona un tipo de dispositivo.</div>
                                 <small class="help-text">Selecciona el tipo de equipo que vas a añadir.</small>
                             </div>
 
                             <!-- Fila 3: Ubicación (Requerimiento de tu incremento) -->
                             <div class="input-group">
-                                <label for="ubicacion">Ubicación / Área *</label>
-                                <input type="text" id="ubicacion" name="ubicacion" maxlength="100" placeholder="Ej. Rack Principal - Piso 1" required aria-describedby="ubicacionError">
-                                <div class="invalid-feedback" id="ubicacionError">Ingresa la ubicación del dispositivo.</div>
+                                <label for="dis_ubi">Ubicación / Área *</label>
+                                <input type="text" id="dis_ubi" name="dis_ubi" maxlength="100" placeholder="Ej. Rack Principal - Piso 1" required aria-describedby="dis_ubiError">
+                                <div class="invalid-feedback" id="dis_ubiError">Ingresa la ubicación del dispositivo.</div>
                             </div>
 
                             <!-- Fila 4: Descripción con contador -->
                             <div class="input-group">
-                                <label for="descripcion">Descripción <span class="optional-tag">(opcional)</span></label>
-                                <textarea id="descripcion" name="obs" rows="3" maxlength="250" placeholder="Describe la función, ubicación o características del dispositivo."></textarea>
+                                <label for="dis_obs">Descripción <span class="optional-tag">(opcional)</span></label>
+                                <textarea id="dis_obs" name="dis_obs" rows="3" maxlength="250" placeholder="Observaciones del dispositivo."></textarea>
                                 <div class="char-counter">
                                     <span id="contadorCaracteres">0</span> / 250 caracteres
                                 </div>
+                                <small class="help-text">Se guardará en el campo <code>dis_obs</code>.</small>
                             </div>
 
                         </div>
@@ -137,10 +138,13 @@ $urlApiDispositivos = htmlspecialchars($basePath . '/api/dispositivos', ENT_QUOT
                                         </div>
                                         <p>Arrastra una imagen aquí o</p>
                                         <button type="button" class="btn-select-img" id="btnSeleccionarImg">Seleccionar imagen</button>
-                                        <small>JPG o PNG, máximo 5 MB. Solo vista previa local.</small>
+                                        <small>JPG o PNG, máximo 5 MB. La selección solo muestra una vista previa local.</small>
                                     </div>
-                                    <input type="file" id="inputImagen" name="dis_img" accept="image/png, image/jpeg" hidden>
+                                    <input type="file" id="inputImagen" name="archivoImagenLocal" accept="image/png, image/jpeg" hidden>
                                 </div>
+                                <label for="rutaImagen">Ruta o URL de la imagen</label>
+                                <input type="text" id="rutaImagen" name="dis_img" maxlength="350" placeholder="Ej. assets/dispositivos/router.png">
+                                <small class="help-text">La BD guarda la referencia en <code>dis_img</code>; no se sube el archivo desde este formulario.</small>
                             </div>
 
                             <!-- Tarjeta informativa de Estado inicial -->

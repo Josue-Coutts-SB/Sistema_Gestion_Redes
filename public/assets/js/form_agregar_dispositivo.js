@@ -8,8 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalMessage = document.getElementById("resultadoRegistroMensaje");
   const submitButton = form.querySelector('button[type="submit"]');
   const typeSelector = form.querySelector(".type-selector-grid");
-  const typeError = document.getElementById("tipoError");
-  const description = document.getElementById("descripcion");
+  const typeError = document.getElementById("dis_tipoError");
+  const description = document.getElementById("dis_obs");
   const characterCount = document.getElementById("contadorCaracteres");
   const imageInput = document.getElementById("inputImagen");
   const imagePreview = document.getElementById("previewImagen");
@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function validateForm() {
     let isValid = true;
-    const requiredFields = ["nombre", "ip", "ubicacion"];
+    const requiredFields = ["dis_nombre", "dis_ip", "dis_ubi"];
 
     requiredFields.forEach((id) => {
       const input = document.getElementById(id);
@@ -73,13 +73,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    const ipInput = document.getElementById("ip");
+    const ipInput = document.getElementById("dis_ip");
     if (ipInput.value.trim() && !ipv4Pattern.test(ipInput.value.trim())) {
       setInvalid(ipInput, "Ingresa una dirección IPv4 válida.");
       isValid = false;
     }
 
-    const selectedType = form.querySelector('input[name="tipo"]:checked');
+    const selectedType = form.querySelector('input[name="dis_tipo"]:checked');
     typeSelector.classList.toggle("is-invalid", !selectedType);
     typeSelector.setAttribute("aria-invalid", String(!selectedType));
     typeError.hidden = Boolean(selectedType);
@@ -88,12 +88,12 @@ document.addEventListener("DOMContentLoaded", () => {
     return isValid;
   }
 
-  ["nombre", "ip", "ubicacion"].forEach((id) => {
+  ["dis_nombre", "dis_ip", "dis_ubi"].forEach((id) => {
     const input = document.getElementById(id);
     input.addEventListener("input", () => clearInvalid(input));
   });
 
-  form.querySelectorAll('input[name="tipo"]').forEach((input) => {
+  form.querySelectorAll('input[name="dis_tipo"]').forEach((input) => {
     input.addEventListener("change", () => {
       typeSelector.classList.remove("is-invalid");
       typeSelector.setAttribute("aria-invalid", "false");
@@ -156,12 +156,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const payload = {
-      nombre: document.getElementById("nombre").value.trim(),
-      tipo: form.querySelector('input[name="tipo"]:checked').value,
-      ip: document.getElementById("ip").value.trim(),
-      ubicacion: document.getElementById("ubicacion").value.trim(),
-      obs: description.value.trim(),
-      dis_img: null,
+      dis_nombre: document.getElementById("dis_nombre").value.trim(),
+      dis_tipo: form.querySelector('input[name="dis_tipo"]:checked').value,
+      dis_ip: document.getElementById("dis_ip").value.trim(),
+      dis_ubi: document.getElementById("dis_ubi").value.trim(),
+      dis_obs: description.value.trim() || null,
+      dis_img: document.getElementById("rutaImagen").value.trim() || null,
+      dis_mac: null,
+      dis_sisop: null,
+      dis_stat: "2",
     };
 
     submitButton.disabled = true;
@@ -181,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
         result = { message: "El servidor devolvió una respuesta no válida." };
       }
 
-      if (response.status === 201 && result.status === "success") {
+      if (response.status === 201 && result.success) {
         showResult(
           "Dispositivo registrado",
           result.message || "El dispositivo se registró correctamente.",
@@ -197,16 +200,16 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         const serverErrors = result.errors || {};
-        ["nombre", "ip", "ubicacion"].forEach((field) => {
+        ["dis_nombre", "dis_ip", "dis_ubi"].forEach((field) => {
           if (serverErrors[field]) {
             setInvalid(document.getElementById(field), serverErrors[field]);
           }
         });
-        if (serverErrors.tipo) {
+        if (serverErrors.dis_tipo) {
           typeSelector.classList.add("is-invalid");
           typeSelector.setAttribute("aria-invalid", "true");
           typeError.hidden = false;
-          typeError.textContent = serverErrors.tipo;
+          typeError.textContent = serverErrors.dis_tipo;
         }
       }
     } catch {

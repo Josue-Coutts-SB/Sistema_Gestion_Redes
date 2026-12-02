@@ -4,22 +4,32 @@
 
 const TIPOS_DISPOSITIVO = {
   RO: { icono: "fa-wifi", clase: "bg-info-subtle text-info", etiqueta: "Router" },
-  RT: { icono: "fa-wifi", clase: "bg-info-subtle text-info", etiqueta: "Router" },
+  ROUTER: { icono: "fa-wifi", clase: "bg-info-subtle text-info", etiqueta: "Router" },
   SW: { icono: "fa-network-wired", clase: "bg-primary-subtle text-primary", etiqueta: "Switch" },
+  SWITCH: { icono: "fa-network-wired", clase: "bg-primary-subtle text-primary", etiqueta: "Switch" },
   AP: { icono: "fa-tower-broadcast", clase: "bg-success-subtle text-success", etiqueta: "Punto de acceso" },
+  "PUNTO DE ACCESO": { icono: "fa-tower-broadcast", clase: "bg-success-subtle text-success", etiqueta: "Punto de acceso" },
   PC: { icono: "fa-desktop", clase: "bg-primary-subtle text-primary", etiqueta: "Computadora" },
+  COMPUTADORA: { icono: "fa-desktop", clase: "bg-primary-subtle text-primary", etiqueta: "Computadora" },
   LA: { icono: "fa-laptop", clase: "bg-primary-subtle text-primary", etiqueta: "Laptop" },
+  LAPTOP: { icono: "fa-laptop", clase: "bg-primary-subtle text-primary", etiqueta: "Laptop" },
   SR: { icono: "fa-server", clase: "bg-secondary-subtle text-secondary", etiqueta: "Servidor" },
 };
 
 const ESTADOS_DISPOSITIVO = {
   "1": { texto: "Conectado", clase: "text-success" },
+  CONECTADO: { texto: "Conectado", clase: "text-success" },
+  EN_LINEA: { texto: "Conectado", clase: "text-success" },
   "0": { texto: "Desconectado", clase: "text-danger" },
+  DESCONECTADO: { texto: "Desconectado", clase: "text-danger" },
+  FUERA_DE_LINEA: { texto: "Desconectado", clase: "text-danger" },
+  ADVERTENCIA: { texto: "Advertencia", clase: "text-warning" },
+  DESCONOCIDO: { texto: "Sin comprobar", clase: "text-warning" },
   "2": { texto: "Sin comprobar", clase: "text-warning" },
 };
 
 function obtenerConfigTipo(tipo) {
-  const clave = String(tipo ?? "").trim().toUpperCase();
+  const clave = String(tipo ?? "").trim().toUpperCase().replaceAll("_", " ");
   return (
     TIPOS_DISPOSITIVO[clave] || {
       icono: "fa-server",
@@ -30,7 +40,7 @@ function obtenerConfigTipo(tipo) {
 }
 
 function obtenerConfigEstado(estado) {
-  const clave = String(estado ?? "").trim();
+  const clave = String(estado ?? "").trim().toUpperCase();
   return (
     ESTADOS_DISPOSITIVO[clave] || {
       texto: "Sin comprobar",
@@ -43,31 +53,17 @@ function obtenerConfigEstado(estado) {
  * Construye el HTML de una tarjeta de dispositivo con los campos del registro.
  */
 function crearTarjetaDispositivo(dispositivo, assetRoot, editUrl = "dispositivos/editar") {
-  const id = escapeHtml(dispositivo.dis_id);
+  const rawId = dispositivo.dis_id;
+  const id = escapeHtml(rawId);
   const nombre = escapeHtml(dispositivo.dis_nombre || "Sin nombre");
   const ip = escapeHtml(dispositivo.dis_ip || "Sin IP");
   const ubicacion = escapeHtml(dispositivo.dis_ubi || "Sin ubicación");
-  const observaciones = escapeHtml(
-    dispositivo.dis_obs || "Sin observaciones registradas."
-  );
-  const imagen = dispositivo.dis_img ? String(dispositivo.dis_img).trim() : "";
   const tipo = obtenerConfigTipo(dispositivo.dis_tipo);
   const estado = obtenerConfigEstado(dispositivo.dis_stat);
-
-  const rutaImagen = imagen ? `${assetRoot}/img/${encodeURIComponent(imagen)}` : "";
-  const bloqueImagen = rutaImagen
-    ? `<img src="${rutaImagen}" alt="${nombre}" class="img-fluid h-100 object-fit-cover"
-            onerror="this.replaceWith(this.nextElementSibling.content.cloneNode(true))">
-       <template>
-         <div class="text-muted text-center px-2">
-           <i class="fa-solid ${tipo.icono} fs-2 mb-1 d-block"></i>
-           <small>${escapeHtml(tipo.etiqueta)}</small>
-         </div>
-       </template>`
-    : `<div class="text-muted text-center px-2">
-         <i class="fa-solid ${tipo.icono} fs-2 mb-1 d-block"></i>
-         <small>${escapeHtml(tipo.etiqueta)}</small>
-       </div>`;
+  const imagen = String(dispositivo.dis_img ?? "").trim();
+  const imagenSegura = /^(https?:\/\/|\/|[A-Za-z0-9_./-]+$)/i.test(imagen)
+    ? escapeHtml(imagen)
+    : "";
 
   return `
     <div class="col-12 col-md-6 col-lg-4 device-card" data-id="${id}">
@@ -83,15 +79,20 @@ function crearTarjetaDispositivo(dispositivo, assetRoot, editUrl = "dispositivos
           </div>
         </div>
         <div class="bg-light rounded-3 mb-3 overflow-hidden d-flex align-items-center justify-content-center" style="height: 140px;">
-          ${bloqueImagen}
+          ${imagenSegura
+            ? `<img src="${imagenSegura}" alt="${nombre}" class="w-100 h-100 object-fit-contain">`
+            : `<div class="text-muted text-center px-2">
+                <i class="fa-solid ${tipo.icono} fs-2 mb-1 d-block"></i>
+                <small>${escapeHtml(tipo.etiqueta)}</small>
+              </div>`}
         </div>
-        <p class="text-muted small flex-grow-1 mb-3">${observaciones}</p>
+        <p class="text-muted small flex-grow-1 mb-3">ID ${id}</p>
         <div class="d-flex justify-content-between align-items-center pt-2 border-top">
           <span class="${estado.clase} small fw-semibold">
             <i class="fa-solid fa-circle me-1" style="font-size: 8px;"></i>${estado.texto}
           </span>
           <div>
-            <a href="${escapeHtml(editUrl)}?id=${encodeURIComponent(dispositivo.dis_id ?? "")}" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
+            <a href="${escapeHtml(editUrl)}?id=${encodeURIComponent(rawId ?? "")}" class="btn btn-sm btn-outline-secondary me-1" title="Editar">
               <i class="fa-solid fa-pen"></i>
             </a>
             <button type="button" class="btn btn-sm btn-outline-danger btn-delete" data-id="${id}" title="Eliminar">
@@ -154,6 +155,16 @@ async function cargarDispositivos() {
 document.addEventListener("DOMContentLoaded", () => {
   const contenedor = document.getElementById("listaDispositivos");
   const inputBuscar = document.querySelector(".search-input");
+  const modalConfirmarElemento = document.getElementById("confirmarEliminacionDispositivo");
+  const modalResultadoElemento = document.getElementById("resultadoEliminacionDispositivo");
+  const modalConfirmar = modalConfirmarElemento
+    ? bootstrap.Modal.getOrCreateInstance(modalConfirmarElemento)
+    : null;
+  const modalResultado = modalResultadoElemento
+    ? bootstrap.Modal.getOrCreateInstance(modalResultadoElemento)
+    : null;
+  const botonEliminar = document.getElementById("btnConfirmarEliminarDispositivo");
+  let dispositivoPendiente = null;
 
   cargarDispositivos();
 
@@ -175,18 +186,48 @@ document.addEventListener("DOMContentLoaded", () => {
       const id = boton.dataset.id;
       const tarjeta = boton.closest(".device-card");
       const nombre = tarjeta?.querySelector(".device-name")?.textContent?.trim() || id;
-      const assetRoot = contenedor.dataset.assetRoot || "/assets";
-
-      if (!confirm(`¿Eliminar el dispositivo "${nombre}"?`)) return;
-
-      try {
-        await solicitarApi("dispositivos", assetRoot, `/${encodeURIComponent(id)}`, {
-          method: "DELETE",
-        });
-        tarjeta?.remove();
-      } catch (error) {
-        alert(error.message);
-      }
+      dispositivoPendiente = { id, nombre, tarjeta };
+      document.getElementById("nombreDispositivoEliminar").textContent = nombre;
+      document.getElementById("errorEliminarDispositivo").classList.add("d-none");
+      modalConfirmar?.show();
     });
   }
+
+  botonEliminar?.addEventListener("click", async () => {
+    if (!dispositivoPendiente) return;
+
+    const error = document.getElementById("errorEliminarDispositivo");
+    botonEliminar.disabled = true;
+    botonEliminar.textContent = "Eliminando...";
+
+    try {
+      const assetRoot = contenedor?.dataset.assetRoot || "/assets";
+      await solicitarApi(
+        "dispositivos",
+        assetRoot,
+        `/${encodeURIComponent(dispositivoPendiente.id)}`,
+        { method: "DELETE" },
+      );
+      dispositivoPendiente.tarjeta?.remove();
+      document.getElementById("resultadoEliminacionMensaje").textContent =
+        `El dispositivo "${dispositivoPendiente.nombre}" se eliminó correctamente.`;
+      if (modalConfirmarElemento && modalResultado) {
+        modalConfirmarElemento.addEventListener(
+          "hidden.bs.modal",
+          () => modalResultado.show(),
+          { once: true },
+        );
+        modalConfirmar.hide();
+      } else {
+        modalResultado?.show();
+      }
+      dispositivoPendiente = null;
+    } catch (requestError) {
+      error.textContent = requestError.message;
+      error.classList.remove("d-none");
+    } finally {
+      botonEliminar.disabled = false;
+      botonEliminar.textContent = "Eliminar dispositivo";
+    }
+  });
 });

@@ -5,6 +5,8 @@ namespace App\Controllers\Api;
 use App\Exceptions\ValidationException;
 use App\Services\DispositivoService;
 use InvalidArgumentException;
+use OutOfBoundsException;
+use PDOException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use JsonException;
@@ -43,8 +45,10 @@ class DispositivoApiController extends BaseApiController
             $id = trim((string)$args['id']);
             $dispositivo = $this->getService()->obtenerPorId($id);
             return $this->json($response, $dispositivo);
-        } catch (Throwable $e) {
+        } catch (OutOfBoundsException $e) {
             return $this->error($response, $e->getMessage(), 404);
+        } catch (Throwable $e) {
+            return $this->error($response, $e->getMessage(), 500);
         }
     }
 
@@ -63,7 +67,7 @@ class DispositivoApiController extends BaseApiController
             $rawBody = trim($body->getContents());
             if ($rawBody === '') {
                 return $this->createJson($response, [
-                    'status' => 'error',
+                    'success' => false,
                     'message' => 'El cuerpo de la petición no puede estar vacío.',
                     'errors' => null,
                 ], 400);
@@ -73,7 +77,7 @@ class DispositivoApiController extends BaseApiController
                 $decoded = json_decode($rawBody, false, 512, JSON_THROW_ON_ERROR);
             } catch (JsonException) {
                 return $this->createJson($response, [
-                    'status' => 'error',
+                    'success' => false,
                     'message' => 'El cuerpo de la petición contiene JSON mal formado.',
                     'errors' => null,
                 ], 400);
@@ -81,7 +85,7 @@ class DispositivoApiController extends BaseApiController
 
             if (!$decoded instanceof \stdClass) {
                 return $this->createJson($response, [
-                    'status' => 'error',
+                    'success' => false,
                     'message' => 'El cuerpo de la petición debe ser un objeto JSON.',
                     'errors' => null,
                 ], 400);
@@ -90,25 +94,25 @@ class DispositivoApiController extends BaseApiController
             $data = get_object_vars($decoded);
             $nuevo = $this->getService()->registrar($data);
             return $this->createJson($response, [
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Dispositivo registrado con éxito.',
                 'data' => $nuevo,
             ], 201);
         } catch (ValidationException $e) {
             return $this->createJson($response, [
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
                 'errors' => $e->getErrors(),
             ], 422);
         } catch (InvalidArgumentException $e) {
             return $this->createJson($response, [
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
                 'errors' => null,
             ], 422);
         } catch (Throwable $e) {
             return $this->createJson($response, [
-                'status' => 'error',
+                'success' => false,
                 'message' => 'No se pudo registrar el dispositivo: ' . $e->getMessage(),
                 'errors' => null,
             ], 500);
@@ -133,12 +137,35 @@ class DispositivoApiController extends BaseApiController
             $id = trim((string)$args['id']);
             $data = (array)($request->getParsedBody() ?? []);
             $actualizado = $this->getService()->actualizar($id, $data);
-            return $this->json($response, [
-                'mensaje' => 'Dispositivo actualizado con éxito.',
-                'dispositivo' => $actualizado
+            return $this->createJson($response, [
+                'success' => true,
+                'message' => 'Dispositivo actualizado con éxito.',
+                'data' => $actualizado,
             ], 200);
+        } catch (ValidationException $e) {
+            return $this->createJson($response, [
+                'success' => false,
+                'message' => $e->getMessage(),
+                'errors' => $e->getErrors(),
+            ], 422);
+        } catch (OutOfBoundsException $e) {
+            return $this->createJson($response, [
+                'success' => false,
+                'message' => $e->getMessage(),
+                'errors' => null,
+            ], 404);
+        } catch (InvalidArgumentException $e) {
+            return $this->createJson($response, [
+                'success' => false,
+                'message' => $e->getMessage(),
+                'errors' => null,
+            ], 422);
         } catch (Throwable $e) {
-            return $this->error($response, $e->getMessage(), 422);
+            return $this->createJson($response, [
+                'success' => false,
+                'message' => 'No se pudo actualizar el dispositivo.',
+                'errors' => null,
+            ], 500);
         }
     }
 
@@ -151,11 +178,33 @@ class DispositivoApiController extends BaseApiController
         try {
             $id = trim((string)$args['id']);
             $this->getService()->eliminar($id);
-            return $this->json($response, [
-                'mensaje' => "Dispositivo con ID {$id} eliminado correctamente."
+            return $this->createJson($response, [
+                'success' => true,
+                'message' => "Dispositivo con ID {$id} eliminado correctamente.",
+                'data' => null,
             ], 200);
+        } catch (OutOfBoundsException $e) {
+            return $this->createJson($response, [
+                'success' => false,
+                'message' => $e->getMessage(),
+                'errors' => null,
+            ], 404);
+        } catch (PDOException $e) {
+            $status = (string)$e->getCode() === '23000' ? 409 : 500;
+            $message = $status === 409
+                ? 'No se puede eliminar el dispositivo porque tiene incidencias registradas.'
+                : 'No se pudo eliminar el dispositivo.';
+            return $this->createJson($response, [
+                'success' => false,
+                'message' => $message,
+                'errors' => null,
+            ], $status);
         } catch (Throwable $e) {
-            return $this->error($response, $e->getMessage(), 400);
+            return $this->createJson($response, [
+                'success' => false,
+                'message' => 'No se pudo eliminar el dispositivo.',
+                'errors' => null,
+            ], 500);
         }
     }
 

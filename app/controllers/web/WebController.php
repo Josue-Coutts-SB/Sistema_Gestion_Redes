@@ -27,9 +27,6 @@ class WebController
         ]);
     }
 
-    /**
-     * Vista de formulario para registrar un nuevo dispositivo (HU1)
-     */
     public function nuevoDispositivo(Request $request, Response $response): Response
     {
         return $this->render($response, 'dispositivos/formAgregarDispositivos', [
@@ -37,13 +34,17 @@ class WebController
         ]);
     }
 
-    /**
-     * Vista de formulario para actualizar un dispositivo (HU2)
-     */
     public function editarDispositivo(Request $request, Response $response): Response
     {
+        $id = trim((string)($request->getQueryParams()['id'] ?? ''));
+        if ($id === '' || strlen($id) > 5 || !preg_match('/^[A-Za-z0-9_-]+$/', $id)) {
+            $response->getBody()->write('Se requiere un ID de dispositivo válido.');
+            return $response->withStatus(400);
+        }
+
         return $this->render($response, 'dispositivos/formActualizarDispositivos', [
-            'titulo' => 'Actualizar Dispositivo - Gestión de Red'
+            'titulo' => 'Actualizar Dispositivo - Gestión de Red',
+            'deviceId' => $id,
         ]);
     }
 

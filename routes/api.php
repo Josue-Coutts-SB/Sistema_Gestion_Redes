@@ -32,7 +32,7 @@ return function (App $app) {
         $group->group('/dispositivos', function (RouteCollectorProxy $dispGroup) {
             $dispGroup->get('', [DispositivoApiController::class, 'index']);                     // Listar todos
             $dispGroup->get('/metricas', [DispositivoApiController::class, 'metrics']);          // Métricas de estados
-            $dispGroup->get('/{id:[A-Za-z0-9_-]+}', [DispositivoApiController::class, 'show']); // Obtener por ID
+            $dispGroup->get('/{id:[A-Za-z0-9_-]+}', [DispositivoApiController::class, 'show']); // Obtener por dis_id CHAR(5)
             $dispGroup->post('', [DispositivoApiController::class, 'create']);                   // HU1: Registrar dispositivo
             $dispGroup->put('/{id:[A-Za-z0-9_-]+}', [DispositivoApiController::class, 'update']); // HU2: Actualizar dispositivo
             $dispGroup->delete('/{id:[A-Za-z0-9_-]+}', [DispositivoApiController::class, 'delete']); // Eliminar dispositivo
