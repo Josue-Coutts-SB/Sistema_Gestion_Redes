@@ -2,110 +2,218 @@
 
 namespace App\Services;
 
+use App\Exceptions\ValidationException;
 use App\Repositories\DispositivoRepository;
 use InvalidArgumentException;
+use OutOfBoundsException;
 
 class DispositivoService
 {
-    private DispositivoRepository $repository;
+    private ?DispositivoRepository $repository;
 
     public function __construct(?DispositivoRepository $repository = null)
     {
-        $this->repository = $repository ?? new DispositivoRepository();
+        $this->repository = $repository;
     }
 
     public function obtenerTodos(): array
     {
-        return $this->repository->findAll();
+        return $this->getRepository()->findAll();
     }
 
-    public function obtenerPorId(int $id): ?array
+    public function obtenerPorId(string|int $id): array
     {
-        $dispositivo = $this->repository->findById($id);
+        $id = $this->normalizarId($id);
+        $dispositivo = $this->getRepository()->findById($id);
         if (!$dispositivo) {
-            throw new InvalidArgumentException("El dispositivo con ID {$id} no fue encontrado.");
+            throw new OutOfBoundsException("El dispositivo con ID {$id} no fue encontrado.");
         }
         return $dispositivo;
     }
 
-    /**
-     * HU1: Registrar Dispositivo
-     */
     public function registrar(array $data): array
     {
-        $this->validarDatos($data);
-
-        // Validar unicidad de IP
-        $existente = $this->repository->findByIp($data['ip']);
+        $datos = $this->normalizarDatos($data, true);
+        $existente = $this->getRepository()->findByIp($datos['dis_ip']);
         if ($existente) {
-            throw new InvalidArgumentException("La dirección IP '{$data['ip']}' ya está asignada al dispositivo '{$existente['nombre']}'.");
+            throw new ValidationException([
+                'dis_ip' => ["La dirección IP '{$datos['dis_ip']}' ya está asignada a otro dispositivo."],
+            ]);
         }
 
-        // Asignar estado por defecto si no viene
-        if (empty($data['estado'])) {
-            $data['estado'] = 'desconocido';
-        }
-
-        $id = $this->repository->create($data);
-        return $this->repository->findById($id);
+        $datos['dis_stat'] = $datos['dis_stat'] ?: '2';
+        $id = $this->getRepository()->create($datos);
+        return $this->obtenerPorId($id);
     }
 
-    /**
-     * HU2: Actualizar Dispositivo
-     */
-    public function actualizar(int $id, array $data): array
+    public function actualizar(string|int $id, array $data): array
     {
-        $dispositivoActual = $this->obtenerPorId($id);
-        $this->validarDatos($data);
+        $id = $this->normalizarId($id);
+        $actual = $this->obtenerPorId($id);
+        $this->validarCamposSoloLectura($data, $actual);
+        $datos = $this->normalizarDatos($data, false);
 
-        // Si la IP cambió, verificar que la nueva IP no esté tomada por otro dispositivo
-        if ($data['ip'] !== $dispositivoActual['ip']) {
-            $existente = $this->repository->findByIp($data['ip']);
-            if ($existente && (int)$existente['id'] !== $id) {
-                throw new InvalidArgumentException("La dirección IP '{$data['ip']}' ya está en uso por otro dispositivo.");
+        if ($datos['dis_ip'] !== ($actual['dis_ip'] ?? '')) {
+            $existente = $this->getRepository()->findByIp($datos['dis_ip']);
+            if ($existente && (string)$existente['dis_id'] !== $id) {
+                throw new ValidationException([
+                    'dis_ip' => ["La dirección IP '{$datos['dis_ip']}' ya pertenece a otro dispositivo."],
+                ]);
             }
         }
 
-        // Mantener estado actual si no se proporciona nuevo
-        if (empty($data['estado'])) {
-            $data['estado'] = $dispositivoActual['estado'];
+        foreach (['dis_mac', 'dis_sisop', 'dis_obs', 'dis_stat', 'dis_img', 'dis_ubi'] as $campo) {
+            if (!$datos['_enviado'][$campo]) {
+                $datos[$campo] = $actual[$campo] ?? null;
+            }
         }
 
-        $this->repository->update($id, $data);
-        return $this->repository->findById($id);
+        $this->getRepository()->update($id, $datos);
+        return $this->obtenerPorId($id);
     }
 
-    public function eliminar(int $id): bool
+    public function eliminar(string|int $id): bool
     {
+        $id = $this->normalizarId($id);
         $this->obtenerPorId($id);
-        return $this->repository->delete($id);
+        if (!$this->getRepository()->delete($id)) {
+            throw new OutOfBoundsException("El dispositivo con ID {$id} no fue encontrado.");
+        }
+        return true;
     }
 
     public function obtenerMetricas(): array
     {
-        return $this->repository->getMetricas();
+        return $this->getRepository()->getMetricas();
     }
 
-    private function validarDatos(array $data): void
+    private function normalizarDatos(array $data, bool $requiereTipo): array
     {
-        if (empty(trim($data['nombre'] ?? ''))) {
-            throw new InvalidArgumentException("El nombre del dispositivo es obligatorio.");
+        $campos = [
+            'dis_nombre' => $data['dis_nombre'] ?? null,
+            'dis_ip' => $data['dis_ip'] ?? null,
+            'dis_tipo' => $data['dis_tipo'] ?? null,
+            'dis_mac' => $data['dis_mac'] ?? null,
+            'dis_sisop' => $data['dis_sisop'] ?? null,
+            'dis_obs' => $data['dis_obs'] ?? null,
+            'dis_stat' => $data['dis_stat'] ?? null,
+            'dis_img' => $data['dis_img'] ?? null,
+            'dis_ubi' => $data['dis_ubi'] ?? null,
+        ];
+        $enviado = [];
+        foreach (array_keys($campos) as $campo) {
+            $enviado[$campo] = array_key_exists($campo, $data);
+            $campos[$campo] = is_string($campos[$campo]) ? trim($campos[$campo]) : $campos[$campo];
         }
 
-        if (empty(trim($data['ip'] ?? ''))) {
-            throw new InvalidArgumentException("La dirección IP es obligatoria.");
+        $errors = [];
+        if ($campos['dis_nombre'] === null || $campos['dis_nombre'] === '') {
+            $errors['dis_nombre'] = ['El nombre del dispositivo es obligatorio.'];
+        } elseif ($this->longitud($campos['dis_nombre']) > 100) {
+            $errors['dis_nombre'] = ['El nombre no puede superar 100 caracteres.'];
         }
 
-        $ip = trim($data['ip']);
-        if (!filter_var($ip, FILTER_VALIDATE_IP)) {
-            throw new InvalidArgumentException("La dirección IP '{$ip}' no tiene un formato válido (IPv4 o IPv6).");
+        if ($campos['dis_ip'] === null || $campos['dis_ip'] === '') {
+            $errors['dis_ip'] = ['La dirección IP es obligatoria.'];
+        } elseif (filter_var($campos['dis_ip'], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            $errors['dis_ip'] = ['La dirección IP debe tener un formato IPv4 válido.'];
+        } elseif ($this->longitud($campos['dis_ip']) > 50) {
+            $errors['dis_ip'] = ['La dirección IP no puede superar 50 caracteres.'];
         }
 
-        if (!empty($data['mac'])) {
-            $mac = trim($data['mac']);
-            if (!filter_var($mac, FILTER_VALIDATE_MAC)) {
-                throw new InvalidArgumentException("La dirección MAC '{$mac}' no tiene un formato válido (ej: 00:1A:2B:3C:4D:5E).");
+        if ($requiereTipo && !in_array($campos['dis_tipo'], ['PC', 'SW', 'LA', 'RO', 'AP'], true)) {
+            $errors['dis_tipo'] = ['El tipo debe ser uno de: PC, SW, LA, RO o AP.'];
+        }
+
+        if ($requiereTipo || $enviado['dis_ubi']) {
+            if ($campos['dis_ubi'] === null || $campos['dis_ubi'] === '') {
+                $errors['dis_ubi'] = ['La ubicación del dispositivo es obligatoria.'];
+            } elseif ($this->longitud($campos['dis_ubi']) > 100) {
+                $errors['dis_ubi'] = ['La ubicación no puede superar 100 caracteres.'];
             }
         }
+
+        if ($campos['dis_mac'] !== null && $campos['dis_mac'] !== '') {
+            if (filter_var($campos['dis_mac'], FILTER_VALIDATE_MAC) === false) {
+                $errors['dis_mac'] = ['La dirección MAC no tiene un formato válido.'];
+            } elseif ($this->longitud($campos['dis_mac']) > 20) {
+                $errors['dis_mac'] = ['La dirección MAC no puede superar 20 caracteres.'];
+            }
+        } else {
+            $campos['dis_mac'] = null;
+        }
+
+        foreach (['dis_sisop' => 100, 'dis_obs' => 250, 'dis_img' => 350] as $campo => $maximo) {
+            if ($campos[$campo] !== null && $this->longitud($campos[$campo]) > $maximo) {
+                $errors[$campo] = ["El campo {$campo} no puede superar {$maximo} caracteres."];
+            }
+        }
+
+        if ($enviado['dis_stat'] && $campos['dis_stat'] !== null && $campos['dis_stat'] !== ''
+            && !in_array($campos['dis_stat'], ['0', '1', '2'], true)) {
+            $errors['dis_stat'] = ['El estado debe ser 0, 1 o 2.'];
+        }
+
+        if ($errors) {
+            throw new ValidationException($errors);
+        }
+
+        foreach (['dis_sisop', 'dis_obs', 'dis_img'] as $campo) {
+            if ($campos[$campo] === '') {
+                $campos[$campo] = null;
+            }
+        }
+        if ($campos['dis_stat'] === '') {
+            $campos['dis_stat'] = null;
+        }
+
+        $campos['_enviado'] = $enviado;
+        return $campos;
+    }
+
+    private function validarCamposSoloLectura(array $data, array $actual): void
+    {
+        $errors = [];
+        foreach (['dis_id', 'dis_feing', 'dis_tipo'] as $campo) {
+            if (!array_key_exists($campo, $data)) {
+                continue;
+            }
+            $valorEnviado = trim((string)$data[$campo]);
+            $valorActual = trim((string)($actual[$campo] ?? ''));
+            if ($campo === 'dis_tipo') {
+                $valorEnviado = strtoupper($valorEnviado);
+                $valorActual = strtoupper($valorActual);
+            }
+            if ($valorEnviado !== $valorActual) {
+                $errors[$campo] = ["El campo {$campo} no se puede modificar."];
+            }
+        }
+
+        if ($errors) {
+            throw new ValidationException($errors);
+        }
+    }
+
+    private function normalizarId(string|int $id): string
+    {
+        $id = trim((string)$id);
+        if ($id === '' || strlen($id) > 5 || !preg_match('/^[A-Za-z0-9_-]+$/', $id)) {
+            throw new InvalidArgumentException('El ID del dispositivo no es válido.');
+        }
+        return $id;
+    }
+
+    private function longitud(string $valor): int
+    {
+        return function_exists('mb_strlen') ? mb_strlen($valor) : strlen($valor);
+    }
+
+    private function getRepository(): DispositivoRepository
+    {
+        if ($this->repository === null) {
+            $this->repository = new DispositivoRepository();
+        }
+
+        return $this->repository;
     }
 }
