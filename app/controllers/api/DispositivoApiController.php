@@ -39,8 +39,8 @@ class DispositivoApiController extends BaseApiController
     public function show(Request $request, Response $response, array $args): Response
     {
         try {
-            $id = (int)$args['id'];
-            $dispositivo = $this->getService()->obtenerPorId($id);
+            $id = trim((string)$args['id']);
+            $dispositivo = $this->service->obtenerPorId($id);
             return $this->json($response, $dispositivo);
         } catch (Throwable $e) {
             return $this->error($response, $e->getMessage(), 404);
@@ -123,7 +123,7 @@ class DispositivoApiController extends BaseApiController
     public function update(Request $request, Response $response, array $args): Response
     {
         try {
-            $id = (int)$args['id'];
+            $id = trim((string)$args['id']);
             $data = (array)($request->getParsedBody() ?? []);
             $actualizado = $this->getService()->actualizar($id, $data);
             return $this->json($response, [
@@ -142,8 +142,8 @@ class DispositivoApiController extends BaseApiController
     public function delete(Request $request, Response $response, array $args): Response
     {
         try {
-            $id = (int)$args['id'];
-            $this->getService()->eliminar($id);
+            $id = trim((string)$args['id']);
+            $this->service->eliminar($id);
             return $this->json($response, [
                 'mensaje' => "Dispositivo con ID {$id} eliminado correctamente."
             ], 200);

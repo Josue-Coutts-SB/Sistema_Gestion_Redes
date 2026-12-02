@@ -16,209 +16,146 @@ class DispositivoRepository
         $this->db = Database::getConnection();
     }
 
+    private const COLUMNS = 'dis_id, dis_nombre, dis_tipo, dis_ip, dis_mac, dis_sisop, dis_obs, dis_stat, dis_img, dis_ubi, dis_feing, dis_femod';
+
     public function findAll(): array
     {
-        $sql = "SELECT * FROM dispositivos ORDER BY id DESC";
+        $sql = 'SELECT ' . self::COLUMNS . ' FROM dispositivos ORDER BY dis_id DESC';
         $stmt = $this->db->query($sql);
         return $stmt->fetchAll();
     }
 
-    public function findAllRegistrados(): array
+    public function findById(string|int $id): ?array
     {
-        $sql = 'SELECT dis_id, dis_nombre, dis_tipo, dis_ip, dis_mac, dis_sisop, dis_obs,
-                       dis_stat, dis_img, dis_ubi, dis_feing, dis_femod
-                FROM dispositivos
-                ORDER BY dis_feing DESC, dis_id DESC';
-        return $this->db->query($sql)->fetchAll();
-    }
-
-    public function findById(int $id): ?array
-    {
-        $sql = "SELECT * FROM dispositivos WHERE id = :id LIMIT 1";
+        $sql = 'SELECT ' . self::COLUMNS . ' FROM dispositivos WHERE dis_id = :id LIMIT 1';
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['id' => $id]);
+        $stmt->execute(['id' => (string)$id]);
         $result = $stmt->fetch();
         return $result ?: null;
     }
 
     public function findByIp(string $ip): ?array
     {
-        $sql = "SELECT * FROM dispositivos WHERE ip = :ip LIMIT 1";
+        $sql = 'SELECT ' . self::COLUMNS . ' FROM dispositivos WHERE dis_ip = :ip LIMIT 1';
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['ip' => $ip]);
         $result = $stmt->fetch();
         return $result ?: null;
     }
 
-    public function create(array $data): int
+    public function create(array $data): string
     {
-        $sql = "INSERT INTO dispositivos (nombre, ip, mac, tipo, ubicacion, estado) 
-                VALUES (:nombre, :ip, :mac, :tipo, :ubicacion, :estado)";
+        $id = isset($data['dis_id']) && trim((string)$data['dis_id']) !== ''
+            ? substr(trim((string)$data['dis_id']), 0, 5)
+            : $this->generateNextId();
+
+        $sql = "INSERT INTO dispositivos (
+                    dis_id, dis_nombre, dis_tipo, dis_ip, dis_mac,
+                    dis_sisop, dis_obs, dis_stat, dis_img, dis_ubi, dis_feing
+                ) VALUES (
+                    :dis_id, :dis_nombre, :dis_tipo, :dis_ip, :dis_mac,
+                    :dis_sisop, :dis_obs, :dis_stat, :dis_img, :dis_ubi, :dis_feing
+                )";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
-            'nombre'    => $data['nombre'],
-            'ip'        => $data['ip'],
-            'mac'       => $data['mac'] ?? null,
-            'tipo'      => $data['tipo'] ?? 'Otro',
-            'ubicacion' => $data['ubicacion'] ?? null,
-            'estado'    => $data['estado'] ?? 'desconocido'
+            'dis_id'     => $id,
+            'dis_nombre' => $data['dis_nombre'] ?? $data['nombre'] ?? null,
+            'dis_tipo'   => $this->normalizeChar($data['dis_tipo'] ?? $data['tipo'] ?? null, 2),
+            'dis_ip'     => $data['dis_ip'] ?? $data['ip'] ?? null,
+            'dis_mac'    => $data['dis_mac'] ?? $data['mac'] ?? null,
+            'dis_sisop'  => $data['dis_sisop'] ?? $data['sistema_operativo'] ?? null,
+            'dis_obs'    => $data['dis_obs'] ?? $data['observaciones'] ?? $data['descripcion'] ?? null,
+            'dis_stat'   => $this->normalizeChar($data['dis_stat'] ?? $data['estado'] ?? '1', 1),
+            'dis_img'    => (string)($data['dis_img'] ?? $data['imagen'] ?? ''),
+            'dis_ubi'    => (string)($data['dis_ubi'] ?? $data['ubicacion'] ?? ''),
+            'dis_feing'  => $data['dis_feing'] ?? date('Y-m-d H:i:s'),
         ]);
 
-        return (int)$this->db->lastInsertId();
+        return $id;
     }
 
-    public function createWithInitialMonitoring(array $data): array
-    {
-        $lockAcquired = false;
-
-        try {
-            $lock = $this->db->query("SELECT GET_LOCK('registrar_dispositivo_red', 5)")->fetchColumn();
-            if ((int)$lock !== 1) {
-                throw new RuntimeException('No fue posible reservar el registro de dispositivos.');
-            }
-            $lockAcquired = true;
-
-            $this->db->beginTransaction();
-
-            $stmt = $this->db->prepare(
-                'SELECT dis_id FROM dispositivos WHERE dis_ip = :ip LIMIT 1 FOR UPDATE'
-            );
-            $stmt->execute(['ip' => $data['ip']]);
-            if ($stmt->fetch()) {
-                throw new ValidationException([
-                    'ip' => "La dirección IP '{$data['ip']}' ya está registrada en otro dispositivo."
-                ]);
-            }
-
-            $deviceId = $this->nextIdentifier('dispositivos', 'dis_id', 'D', 4);
-            $monitorId = $this->nextIdentifier('monitoreo', 'mon_id', 'M', 7);
-
-            $stmt = $this->db->prepare(
-                'INSERT INTO dispositivos
-                    (dis_id, dis_nombre, dis_tipo, dis_ip, dis_mac, dis_sisop, dis_obs, dis_stat, dis_img, dis_ubi, dis_feing)
-                 VALUES
-                    (:dis_id, :dis_nombre, :dis_tipo, :dis_ip, :dis_mac, :dis_sisop, :dis_obs, :dis_stat, :dis_img, :dis_ubi, NOW())'
-            );
-            $stmt->execute([
-                'dis_id' => $deviceId,
-                'dis_nombre' => $data['nombre'],
-                'dis_tipo' => $data['tipo'],
-                'dis_ip' => $data['ip'],
-                'dis_mac' => $data['dis_mac'],
-                'dis_sisop' => $data['dis_sisop'],
-                'dis_obs' => $data['dis_obs'],
-                'dis_stat' => '1',
-                'dis_img' => $data['dis_img'],
-                'dis_ubi' => $data['ubicacion'],
-            ]);
-
-            $stmt = $this->db->prepare(
-                'INSERT INTO monitoreo (mon_id, dis_id, mon_conexion, mon_latencia, mon_fec)
-                 VALUES (:mon_id, :dis_id, :mon_conexion, :mon_latencia, NOW())'
-            );
-            $stmt->execute([
-                'mon_id' => $monitorId,
-                'dis_id' => $deviceId,
-                'mon_conexion' => '05',
-                'mon_latencia' => 0.00,
-            ]);
-
-            $stmt = $this->db->prepare('SELECT * FROM dispositivos WHERE dis_id = :dis_id');
-            $stmt->execute(['dis_id' => $deviceId]);
-            $device = $stmt->fetch();
-            if (!$device) {
-                throw new RuntimeException('No fue posible recuperar el dispositivo registrado.');
-            }
-
-            $this->db->commit();
-            return $device;
-        } catch (\Throwable $e) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $e;
-        } finally {
-            if ($lockAcquired) {
-                $this->db->query("SELECT RELEASE_LOCK('registrar_dispositivo_red')");
-            }
-        }
-    }
-
-    private function nextIdentifier(string $table, string $column, string $prefix, int $numberWidth): string
-    {
-        $sql = "SELECT MAX(CAST(SUBSTRING({$column}, 2) AS UNSIGNED))
-                FROM {$table}
-                WHERE {$column} REGEXP '^{$prefix}[0-9]+$'";
-        $lastNumber = (int)$this->db->query($sql)->fetchColumn();
-        $nextNumber = $lastNumber + 1;
-        $identifier = $prefix . str_pad((string)$nextNumber, $numberWidth, '0', STR_PAD_LEFT);
-
-        if (strlen($identifier) > $numberWidth + 1) {
-            throw new RuntimeException("Se agotó el espacio disponible para generar IDs en {$table}.");
-        }
-
-        return $identifier;
-    }
-
-    public function update(int $id, array $data): bool
+    public function update(string|int $id, array $data): bool
     {
         $sql = "UPDATE dispositivos 
-                SET nombre = :nombre, 
-                    ip = :ip, 
-                    mac = :mac, 
-                    tipo = :tipo, 
-                    ubicacion = :ubicacion,
-                    estado = :estado 
-                WHERE id = :id";
+                SET dis_nombre = :dis_nombre,
+                    dis_tipo   = :dis_tipo,
+                    dis_ip     = :dis_ip,
+                    dis_mac    = :dis_mac,
+                    dis_sisop  = :dis_sisop,
+                    dis_obs    = :dis_obs,
+                    dis_stat   = :dis_stat,
+                    dis_img    = :dis_img,
+                    dis_ubi    = :dis_ubi,
+                    dis_femod  = :dis_femod
+                WHERE dis_id = :dis_id";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
-            'id'        => $id,
-            'nombre'    => $data['nombre'],
-            'ip'        => $data['ip'],
-            'mac'       => $data['mac'] ?? null,
-            'tipo'      => $data['tipo'] ?? 'Otro',
-            'ubicacion' => $data['ubicacion'] ?? null,
-            'estado'    => $data['estado'] ?? 'desconocido'
+            'dis_id'     => (string)$id,
+            'dis_nombre' => $data['dis_nombre'] ?? $data['nombre'] ?? null,
+            'dis_tipo'   => $this->normalizeChar($data['dis_tipo'] ?? $data['tipo'] ?? null, 2),
+            'dis_ip'     => $data['dis_ip'] ?? $data['ip'] ?? null,
+            'dis_mac'    => $data['dis_mac'] ?? $data['mac'] ?? null,
+            'dis_sisop'  => $data['dis_sisop'] ?? $data['sistema_operativo'] ?? null,
+            'dis_obs'    => $data['dis_obs'] ?? $data['observaciones'] ?? $data['descripcion'] ?? null,
+            'dis_stat'   => $this->normalizeChar($data['dis_stat'] ?? $data['estado'] ?? null, 1),
+            'dis_img'    => (string)($data['dis_img'] ?? $data['imagen'] ?? ''),
+            'dis_ubi'    => (string)($data['dis_ubi'] ?? $data['ubicacion'] ?? ''),
+            'dis_femod'  => date('Y-m-d H:i:s'),
         ]);
     }
 
-    public function updateEstado(int $id, string $estado, ?string $ultimoMonitoreo = null): bool
+    public function updateEstado(string|int $id, string $estado, ?string $ultimoMonitoreo = null): bool
     {
-        $ultimoMonitoreo = $ultimoMonitoreo ?? date('Y-m-d H:i:s');
+        $fechaMod = $ultimoMonitoreo ?? date('Y-m-d H:i:s');
         $sql = "UPDATE dispositivos 
-                SET estado = :estado, ultimo_monitoreo = :ultimo_monitoreo 
-                WHERE id = :id";
+                SET dis_stat = :dis_stat, dis_femod = :dis_femod 
+                WHERE dis_id = :dis_id";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
-            'id'               => $id,
-            'estado'           => $estado,
-            'ultimo_monitoreo' => $ultimoMonitoreo
+            'dis_id'    => (string)$id,
+            'dis_stat'  => $this->normalizeChar($estado, 1),
+            'dis_femod' => $fechaMod,
         ]);
     }
 
-    public function delete(int $id): bool
+    public function delete(string|int $id): bool
     {
-        $sql = "DELETE FROM dispositivos WHERE id = :id";
+        $sql = "DELETE FROM dispositivos WHERE dis_id = :id";
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute(['id' => $id]);
+        return $stmt->execute(['id' => (string)$id]);
     }
 
     public function getMetricas(): array
     {
-        $sql = "SELECT 
-                    COUNT(*) as total,
-                    SUM(CASE WHEN estado = 'en_linea' THEN 1 ELSE 0 END) as en_linea,
-                    SUM(CASE WHEN estado = 'fuera_de_linea' THEN 1 ELSE 0 END) as fuera_de_linea,
-                    SUM(CASE WHEN estado = 'advertencia' THEN 1 ELSE 0 END) as advertencia,
-                    SUM(CASE WHEN estado = 'desconocido' THEN 1 ELSE 0 END) as desconocido
-                FROM dispositivos";
-        $stmt = $this->db->query($sql);
-        return $stmt->fetch() ?: [
-            'total' => 0,
-            'en_linea' => 0,
-            'fuera_de_linea' => 0,
-            'advertencia' => 0,
-            'desconocido' => 0
+        $totalStmt = $this->db->query("SELECT COUNT(*) as total FROM dispositivos");
+        $total = (int)$totalStmt->fetchColumn();
+
+        $groupStmt = $this->db->query("SELECT dis_stat, COUNT(*) as cantidad FROM dispositivos GROUP BY dis_stat");
+        $porEstado = [];
+        foreach ($groupStmt->fetchAll() as $row) {
+            $clave = $row['dis_stat'] ?? 'sin_estado';
+            $porEstado[(string)$clave] = (int)$row['cantidad'];
+        }
+
+        return [
+            'total'      => $total,
+            'por_estado' => $porEstado,
         ];
+    }
+
+    private function generateNextId(): string
+    {
+        $stmt = $this->db->query("SELECT MAX(CAST(dis_id AS UNSIGNED)) FROM dispositivos");
+        $max = (int)$stmt->fetchColumn();
+        return str_pad((string)($max + 1), 5, '0', STR_PAD_LEFT);
+    }
+
+    private function normalizeChar(mixed $value, int $length): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $trimmed = trim((string)$value);
+        return $trimmed === '' ? null : substr($trimmed, 0, $length);
     }
 }
